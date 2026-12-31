@@ -6,9 +6,8 @@ import { Eye, Hand, Laugh, RotateCcw } from 'lucide-react';
 import Teddy3D from '../components/Teddy3D';
 import { resetTeddy, tickle, wave } from '../anim/TeddyAnimations';
 import { rig, rigState, pokeInput, speech } from '../anim/rig';
-import { PillButton, SpeechBubble } from '../components/UI';
+import { PillButton, SpeechBubble, nextTickleLine } from '../components/UI';
 import sound from '../audio/sound';
-import greeting from '../config/greeting';
 
 /**
  * Dev-only test screen for the 3D teddy himself: /?test=teddy
@@ -29,7 +28,7 @@ export default function TeddyTest() {
       busy.current = true;
       setMood('tickle');
       sound.play('giggle');
-      if (speech.say) speech.say(greeting.tickle.line, 'low');
+      if (speech.say) speech.say(nextTickleLine(), 'low');
       const tl = gsap.timeline({
         onComplete: () => {
           busy.current = false;
@@ -91,7 +90,7 @@ export default function TeddyTest() {
   const doTickle = () => {
     if (busy.current) return;
     sound.play('giggle');
-    if (speech.say) speech.say(greeting.tickle.line, 'low');
+    if (speech.say) speech.say(nextTickleLine(), 'low');
     run((tl) => {
       tickle(tl, 0.05);
       tl.call(() => sound.play('giggle'), null, 0.8);

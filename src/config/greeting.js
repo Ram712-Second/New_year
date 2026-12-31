@@ -45,6 +45,8 @@ const greeting = {
         `Happy New Year ${newYear}!`,
       ],
       button: 'Give Teddy a hug',
+      // playful P.S. at the bottom of the letter
+      ps: 'Chaya kudikkan marannu poyittilla, alle?',
     },
   },
 
@@ -53,9 +55,24 @@ const greeting = {
     again: 'Play again',
   },
 
-  // Teddy's line when she pokes/tickles him
+  // Teddy's lines when she pokes/tickles him — each tap plays the next one
   tickle: {
-    line: "Don't tickle me!",
+    lines: [
+      "Don't tickle me!",
+      "Ayyeda, don't tickle me!",
+      'Ayyo, chirippikkalle!',
+      "Vayya vayya… don't tickle!",
+    ],
+  },
+
+  // A little Manglish layer for the fun moments (the letter + final message stay English)
+  manglish: {
+    wakeUp: 'Ayyooo… njan urangi poyallo!',
+    ears: 'Ente ears onnu adjust cheyyatte…',
+    gift: 'Ithu ninakku aanu, kutta!',
+    stubborn: 'Enthu patti? Onnum thorakkunnilla…',
+    opened: 'Ayyada, kidilam!',
+    firework: 'Adipoli!',
   },
 
   // Small helper labels

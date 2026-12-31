@@ -13,7 +13,7 @@ import SceneGift from './scenes/SceneGift';
 import SceneOpening from './scenes/SceneOpening';
 import SceneNewYear from './scenes/SceneNewYear';
 import SceneLetter from './scenes/SceneLetter';
-import { giftInput } from './anim/rig';
+import { giftInput, speech } from './anim/rig';
 import { fireworks } from './components/Fireworks';
 
 const TeddyStage = lazy(() => import('./components/TeddyStage'));
@@ -87,6 +87,7 @@ export default function App() {
   const onReady = useCallback(() => setStageReady(true), []);
 
   const goNext = useCallback(() => {
+    if (speech.hide) speech.hide();
     const next = Math.min(SCENES.length - 1, sceneRef.current + 1);
     sceneRef.current = next;
     if (next === 4) setFlashKey((k) => k + 1);
@@ -94,6 +95,7 @@ export default function App() {
   }, []);
 
   const handleReplay = useCallback(() => {
+    if (speech.hide) speech.hide();
     if (fireworks.clear) fireworks.clear();
     try {
       confetti.reset();

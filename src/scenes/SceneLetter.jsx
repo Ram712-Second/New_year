@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { Heart, RotateCcw } from 'lucide-react';
+import { Coffee, Heart, RotateCcw } from 'lucide-react';
 import {
   holdHeart,
   openArms,
@@ -10,7 +10,7 @@ import {
   tickle,
 } from '../anim/TeddyAnimations';
 import { rig, rigState, pokeInput, speech } from '../anim/rig';
-import { FloatingHearts, PillButton } from '../components/UI';
+import { FloatingHearts, PillButton, nextTickleLine } from '../components/UI';
 import sound from '../audio/sound';
 import greeting from '../config/greeting';
 
@@ -32,6 +32,7 @@ export default function SceneLetter({ reduced, onReplay }) {
   const scope = useRef(null);
   const cardRef = useRef(null);
   const lineRefs = useRef([]);
+  const psRef = useRef(null);
   const hugWrapRef = useRef(null);
   const finalWrapRef = useRef(null);
   const finalCardRef = useRef(null);
@@ -71,12 +72,14 @@ export default function SceneLetter({ reduced, onReplay }) {
       if (reduced) {
         gsap.set(cardRef.current, { autoAlpha: 1, y: 0 });
         gsap.set(lineRefs.current, { autoAlpha: 1, y: 0 });
+        gsap.set(psRef.current, { autoAlpha: 1, y: 0 });
         gsap.set(hugWrapRef.current, { autoAlpha: 1, y: 0, scale: 1 });
         return undefined;
       }
 
       gsap.set(cardRef.current, { autoAlpha: 0, y: 26 });
       gsap.set(lineRefs.current, { autoAlpha: 0, y: 10 });
+      gsap.set(psRef.current, { autoAlpha: 0, y: 10 });
       gsap.set(hugWrapRef.current, { autoAlpha: 0, y: 14, scale: 0.94 });
 
       const tl = gsap.timeline();
@@ -86,7 +89,9 @@ export default function SceneLetter({ reduced, onReplay }) {
       });
       tl.call(() => sound.play('chime'), null, 0.72);
       tl.call(() => sound.play('tap'), null, 0.75 + 2 * 0.62);
-      tl.to(hugWrapRef.current, { autoAlpha: 1, y: 0, scale: 1, duration: 0.55, ease: 'back.out(1.7)' }, 4.62);
+      // playful P.S. appears after the letter
+      tl.to(psRef.current, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out' }, 4.36);
+      tl.to(hugWrapRef.current, { autoAlpha: 1, y: 0, scale: 1, duration: 0.55, ease: 'back.out(1.7)' }, 4.88);
 
       // gentle heart pulse while waiting
       if (heart) {
@@ -193,13 +198,13 @@ export default function SceneLetter({ reduced, onReplay }) {
   const poke = contextSafe(() => {
     if (reduced) {
       sound.play('giggle');
-      if (speech.say) speech.say(greeting.tickle.line, 'letter');
+      if (speech.say) speech.say(nextTickleLine(), 'letter');
       return;
     }
     if (hugging.current || busy.current) return;
     busy.current = true;
     sound.play('giggle');
-    if (speech.say) speech.say(greeting.tickle.line, 'letter');
+    if (speech.say) speech.say(nextTickleLine(), 'letter');
     const tl = gsap.timeline({
       onComplete: () => {
         busy.current = false;
@@ -249,6 +254,10 @@ export default function SceneLetter({ reduced, onReplay }) {
             <span>{line}</span>
           </p>
         ))}
+        <p ref={psRef} className="letter-line letter-ps">
+          <span className="letter-ps-tag">P.S.</span> {letter.ps}
+          <Coffee size={13} strokeWidth={2.3} className="letter-ps-icon" aria-hidden="true" />
+        </p>
       </div>
 
       <div ref={hugWrapRef} className="letter-btn-wrap">

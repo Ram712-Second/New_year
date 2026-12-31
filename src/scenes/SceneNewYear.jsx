@@ -11,7 +11,7 @@ import {
 } from '../anim/TeddyAnimations';
 import { rig, rigState, pokeInput, speech } from '../anim/rig';
 import { fireworks } from '../components/Fireworks';
-import { PillButton } from '../components/UI';
+import { PillButton, nextTickleLine } from '../components/UI';
 import sound from '../audio/sound';
 import greeting from '../config/greeting';
 
@@ -69,7 +69,8 @@ export default function SceneNewYear({ reduced, onNext }) {
                 hold: 4000,
               });
             }
-          }, 350)
+            if (speech.say) speech.say(greeting.manglish.firework, 'low');
+          }, 450)
         );
         return () => {
           timers.current.forEach((t) => window.clearTimeout(t));
@@ -99,6 +100,10 @@ export default function SceneNewYear({ reduced, onNext }) {
         }
         sound.play('firework');
       }, null, 1.3);
+      // “Adipoli!” as the GOURI firework blooms
+      tl.call(() => {
+        if (speech.say) speech.say(greeting.manglish.firework, 'low');
+      }, null, 1.95);
 
       // spin jump
       const tSpin = tDance + dDance + 0.12;
@@ -142,13 +147,13 @@ export default function SceneNewYear({ reduced, onNext }) {
   const poke = contextSafe(() => {
     if (reduced) {
       sound.play('giggle');
-      if (speech.say) speech.say(greeting.tickle.line, 'low');
+      if (speech.say) speech.say(nextTickleLine(), 'low');
       return;
     }
     if (!ready.current || busy.current) return;
     busy.current = true;
     sound.play('giggle');
-    if (speech.say) speech.say(greeting.tickle.line, 'low');
+    if (speech.say) speech.say(nextTickleLine(), 'low');
     const wasRunning = loopTweens.current.map((t) => !t.paused());
     loopTweens.current.forEach((t) => t.pause());
     const aL = rig.armL.current;

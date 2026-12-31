@@ -4,7 +4,7 @@ import { useGSAP } from '@gsap/react';
 import { Gift } from 'lucide-react';
 import { EASE, present, resetTeddy, setMouth } from '../anim/TeddyAnimations';
 import { resetGiftBox, GIFT_REST } from '../anim/GiftAnimations';
-import { giftInput, giftRig, rig, rigState } from '../anim/rig';
+import { giftInput, giftRig, rig, rigState, speech } from '../anim/rig';
 import { PillButton } from '../components/UI';
 import sound from '../audio/sound';
 import greeting from '../config/greeting';
@@ -67,6 +67,7 @@ export default function SceneGift({ reduced, onNext }) {
         gsap.set(tapBtn.current, { autoAlpha: 1, y: 0, scale: 1 });
         armed.current = true;
         giftInput.armed = true;
+        if (speech.say) speech.say(greeting.manglish.gift, 'top');
         return undefined;
       }
 
@@ -170,6 +171,10 @@ export default function SceneGift({ reduced, onNext }) {
         setMouth('grin');
         sound.play('pop');
       }, null, tShow + 0.04);
+      // “Ithu ninakku aanu, kutta!”
+      tl.call(() => {
+        if (speech.say) speech.say(greeting.manglish.gift, 'top');
+      }, null, tShow + 0.32);
       tl.call(() => setMouth('smile'), null, tShow + 0.78);
 
       // 5 — invitation

@@ -41,9 +41,19 @@ export function PillButton({ children, className = '', icon: Icon, iconRight: Ic
   );
 }
 
+/** Cycles through teddy's tickle lines — one per poke. */
+let tickleIndex = 0;
+export function nextTickleLine() {
+  const lines = greeting.tickle.lines;
+  const line = lines[tickleIndex % lines.length];
+  tickleIndex = (tickleIndex + 1) % lines.length;
+  return line;
+}
+
 /**
  * Teddy's speech bubble. Any scene can call `speech.say(text, place)` —
- * place is 'low' (below Teddy, over the bottom area) or 'letter' (beside small Teddy).
+ * place is 'low' (below Teddy), 'top' (above Teddy, under the top bar)
+ * or 'letter' (beside small Teddy). `speech.hide()` clears it on scene changes.
  */
 export function SpeechBubble({ reduced = false }) {
   const bubbleRef = useRef(null);
@@ -55,8 +65,8 @@ export function SpeechBubble({ reduced = false }) {
     if (!el) return undefined;
     const say = (text, place = 'low') => {
       if (tlRef.current) tlRef.current.kill();
-      if (textRef.current) textRef.current.textContent = text || greeting.tickle.line;
-      el.dataset.place = place === 'letter' ? 'letter' : 'low';
+      if (textRef.current) textRef.current.textContent = text || greeting.tickle.lines[0];
+      el.dataset.place = place === 'letter' || place === 'top' ? place : 'low';
       const tl = gsap.timeline();
       if (reduced) {
         tl.set(el, { autoAlpha: 1, scale: 1, y: 0 })
@@ -73,16 +83,22 @@ export function SpeechBubble({ reduced = false }) {
       }
       tlRef.current = tl;
     };
+    const hide = () => {
+      if (tlRef.current) tlRef.current.kill();
+      gsap.set(el, { autoAlpha: 0 });
+    };
     speech.say = say;
+    speech.hide = hide;
     return () => {
       if (tlRef.current) tlRef.current.kill();
       if (speech.say === say) speech.say = null;
+      if (speech.hide === hide) speech.hide = null;
     };
   }, [reduced]);
 
   return (
     <div ref={bubbleRef} className="speech-bubble" data-place="low" role="status" aria-live="polite">
-      <span ref={textRef}>{greeting.tickle.line}</span>
+      <span ref={textRef}>{greeting.tickle.lines[0]}</span>
     </div>
   );
 }

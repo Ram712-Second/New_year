@@ -14,7 +14,7 @@ import {
   yawn,
 } from '../anim/TeddyAnimations';
 import { rig, rigState, pokeInput, speech } from '../anim/rig';
-import { PillButton } from '../components/UI';
+import { PillButton, nextTickleLine } from '../components/UI';
 import sound from '../audio/sound';
 import greeting from '../config/greeting';
 
@@ -115,6 +115,10 @@ export default function SceneWaking({ reduced, onNext }) {
       tl.to(root3d.position, { y: -0.06, duration: 0.3, ease: 'power2.out' }, 0.98);
       tl.call(() => { rigState.eyesOpen = true; }, null, 1.44);
       tl.call(() => { rigState.awake = true; }, null, 1.44);
+      // “Ayyooo… njan urangi poyallo!”
+      tl.call(() => {
+        if (speech.say) speech.say(greeting.manglish.wakeUp, 'low');
+      }, null, 1.5);
 
       // 2 — rub, stretch, yawn
       const dRub = rubEyes(tl, 1.4);
@@ -152,6 +156,10 @@ export default function SceneWaking({ reduced, onNext }) {
       const tEars = tWave + dWave + 0.04;
       tl.to(lineA.current, { autoAlpha: 0, y: -12, duration: 0.28, ease: 'power2.in' }, tEars);
       tl.to(lineB.current, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'back.out(1.6)' }, tEars + 0.12);
+      // “Ente ears onnu adjust cheyyatte…”
+      tl.call(() => {
+        if (speech.say) speech.say(greeting.manglish.ears, 'low');
+      }, null, tEars + 0.55);
       const tFix = tEars + 0.08;
       const dFix = fixEars(tl, tFix);
 
@@ -170,13 +178,13 @@ export default function SceneWaking({ reduced, onNext }) {
   const poke = contextSafe(() => {
     if (reduced) {
       sound.play('giggle');
-      if (speech.say) speech.say(greeting.tickle.line, 'low');
+      if (speech.say) speech.say(nextTickleLine(), 'low');
       return;
     }
     if (!ready.current || busy.current) return;
     busy.current = true;
     sound.play('giggle');
-    if (speech.say) speech.say(greeting.tickle.line, 'low');
+    if (speech.say) speech.say(nextTickleLine(), 'low');
     const tl = gsap.timeline({
       onComplete: () => {
         busy.current = false;

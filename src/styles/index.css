@@ -393,6 +393,26 @@ button {
     margin-bottom: 0;
     text-align: right;
   }
+  .letter-line.letter-ps {
+    margin-top: clamp(5px, 1.3vh, 9px);
+    padding-top: clamp(5px, 1.3vh, 8px);
+    border-top: 1.5px dashed rgba(89, 67, 95, 0.18);
+    font-size: clamp(0.69rem, min(3.3vw, 1.9vh), 0.92rem);
+    color: #6b5474;
+    line-height: 1.34;
+  }
+  .letter-ps-tag {
+    font-family: 'Fredoka', system-ui, sans-serif;
+    font-weight: 700;
+    color: #c2577a;
+    margin-right: 2px;
+  }
+  .letter-ps-icon {
+    display: inline-block;
+    vertical-align: -2px;
+    margin-left: 3px;
+    color: #c2577a;
+  }
   .letter-seal {
     position: absolute;
     top: -15px;
@@ -479,6 +499,25 @@ button {
     border-left: 2px solid rgba(240, 112, 154, 0.55);
     border-bottom: 2px solid rgba(240, 112, 154, 0.55);
     border-bottom-left-radius: 3px;
+    transform: rotate(45deg);
+  }
+  .speech-bubble[data-place='top'] {
+    left: 0;
+    right: 0;
+    top: calc(var(--sat) + 72px);
+    margin-inline: auto;
+  }
+  .speech-bubble[data-place='top']::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: calc(50% - 5px);
+    width: 10px;
+    height: 10px;
+    background: #fff7ee;
+    border-right: 2px solid rgba(240, 112, 154, 0.55);
+    border-bottom: 2px solid rgba(240, 112, 154, 0.55);
+    border-bottom-right-radius: 3px;
     transform: rotate(45deg);
   }
 

@@ -5,7 +5,7 @@ import confetti from 'canvas-confetti';
 import { Gift, Heart, Sparkles, Star } from 'lucide-react';
 import { EASE, peekAndBonk, resetTeddy, setMouth } from '../anim/TeddyAnimations';
 import { bounceLid, GIFT_REST, openLid, resetGiftBox, shakeGift, untieRibbon } from '../anim/GiftAnimations';
-import { giftInput, giftRig, rig, rigState } from '../anim/rig';
+import { giftInput, giftRig, rig, rigState, speech } from '../anim/rig';
 import { PillButton } from '../components/UI';
 import { GIFT_ORIGIN, getStageScale } from '../utils/stage';
 import sound from '../audio/sound';
@@ -216,6 +216,10 @@ export default function SceneOpening({ reduced, onNext }) {
       burstFx();
       fireConfetti();
     }, null, 1.6);
+    // “Ayyada, kidilam!”
+    tl.call(() => {
+      if (speech.say) speech.say(greeting.manglish.opened, 'top');
+    }, null, 1.72);
 
     // happy bounces while the light grows
     [2.4, 2.95].forEach((b) => {
@@ -252,6 +256,10 @@ export default function SceneOpening({ reduced, onNext }) {
       },
     });
     tl.to(tapBtn.current, { autoAlpha: 0, y: 8, duration: 0.25, ease: 'power2.in' }, 0);
+    // “Enthu patti? Onnum thorakkunnilla…”
+    tl.call(() => {
+      if (speech.say) speech.say(greeting.manglish.stubborn, 'top');
+    }, null, t0 + 0.4);
     peekAndBonk(tl, t0, { fromX: -0.42, peekX: -0.1 });
     bounceLid(tl, impact - 0.02);
     tl.call(() => sound.play('bonk'), null, impact);
