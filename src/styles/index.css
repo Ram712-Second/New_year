@@ -617,6 +617,22 @@ button {
   }
 }
 
+/* wide screens: scale the desktop type with viewport height so it always clears Teddy */
+@media (min-aspect-ratio: 23/20) {
+  .ui {
+    padding-top: calc(var(--sat) + 58px);
+  }
+  .copy--mid {
+    margin-top: clamp(6px, 2vh, 26px);
+  }
+  .title {
+    font-size: clamp(1.32rem, 4.4vh, 2.1rem);
+  }
+  .title-xl {
+    font-size: clamp(1.75rem, 6.4vh, 3.2rem);
+  }
+}
+
 /* short landscape screens (phones on their side): letter sits on the right, Teddy on the left */
 @media (orientation: landscape) and (max-height: 560px) {
   .letter-card {

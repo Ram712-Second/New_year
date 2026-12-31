@@ -5,7 +5,7 @@
  * - tall / narrow phones: shrink a little so the box and teddy never clip
  */
 export function getStageScale(aspect) {
-  if (aspect > 1.15) return 1.06;
+  if (aspect > 1.15) return 0.98;
   if (aspect < 0.55) return Math.max(0.78, aspect / 0.55);
   return 1;
 }
