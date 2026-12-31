@@ -4,7 +4,7 @@ import { useGSAP } from '@gsap/react';
 import confetti from 'canvas-confetti';
 import { Gift, Heart, Sparkles, Star } from 'lucide-react';
 import { EASE, peekAndBonk, resetTeddy, setMouth } from '../anim/TeddyAnimations';
-import { bounceLid, openLid, resetGiftBox, shakeGift, untieRibbon } from '../anim/GiftAnimations';
+import { bounceLid, GIFT_REST, openLid, resetGiftBox, shakeGift, untieRibbon } from '../anim/GiftAnimations';
 import { giftInput, giftRig, rig, rigState } from '../anim/rig';
 import { PillButton } from '../components/UI';
 import { GIFT_ORIGIN, getStageScale } from '../utils/stage';
