@@ -159,6 +159,11 @@ class SoundEngine {
         case 'tap':
           this._tone({ freq: 520, endFreq: 780, dur: 0.09, gain: 0.14, type: 'sine' });
           break;
+        case 'count':
+          // little blip for the 3 · 2 · 1 countdown
+          this._tone({ freq: 640, endFreq: 880, dur: 0.16, gain: 0.2, type: 'triangle' });
+          this._tone({ freq: 1280, dur: 0.09, gain: 0.045, type: 'sine' });
+          break;
         case 'pop':
           this._tone({ freq: 560, endFreq: 140, dur: 0.16, gain: 0.3, type: 'sine' });
           this._noise({ dur: 0.05, gain: 0.1, freq: 2400, q: 0.8 });

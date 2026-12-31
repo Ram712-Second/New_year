@@ -83,8 +83,9 @@ const greeting = {
     rewardLine: "Teddy's 2027 resolution: make you smile at least once every day.",
   },
 
-  // Greeting shown above the New Year headline, based on her local time
+  // Greeting shown above the New Year headline, based on her local time / date
   timeGreetings: {
+    early: 'A little early, but…', // opened more than a day before New Year
     morning: 'Good morning!',
     afternoon: 'Good afternoon!',
     evening: 'Good evening!',

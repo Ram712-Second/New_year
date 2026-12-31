@@ -728,7 +728,28 @@ button {
     z-index: 45;
     pointer-events: none;
     background: radial-gradient(circle at 50% 54%, #fffdf6 0%, #fff1e2 48%, #ffe1d3 100%);
-    animation: flashOut 1.7s ease-out forwards;
+    animation: flashOut 1.2s ease-out forwards;
+  }
+  /* 3 · 2 · 1 countdown digits in the New Year sky */
+  .ny-count {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(var(--sat) + 8vh);
+    z-index: 5;
+    text-align: center;
+    pointer-events: none;
+    font-family: 'Fredoka', system-ui, sans-serif;
+    font-weight: 700;
+    font-size: clamp(3.4rem, 17vw, 6rem);
+    line-height: 1;
+    color: var(--cream);
+    text-shadow:
+      0 6px 26px rgba(27, 15, 51, 0.55),
+      0 0 34px rgba(255, 224, 138, 0.55);
+    opacity: 0;
+    visibility: hidden;
+    will-change: transform, opacity;
   }
   .veil {
     position: absolute;

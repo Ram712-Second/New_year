@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { ArrowRight } from 'lucide-react';
@@ -15,24 +15,16 @@ import { HiddenStar, PillButton, nextTickleLine } from '../components/UI';
 import sound from '../audio/sound';
 import greeting from '../config/greeting';
 import { recordTickle } from '../state/memory';
+import { getNewYearPhase } from '../utils/newYearTime';
 
 const ny = greeting.scenes.newYear;
 const BASE_Y = -0.14;
 const BASE_SCALE = 0.88;
 
-/** Time-aware greeting: morning / afternoon / evening / still awake? */
-function getTimeGreeting() {
-  const hour = new Date().getHours();
-  const g = greeting.timeGreetings;
-  if (hour >= 5 && hour < 12) return g.morning;
-  if (hour >= 12 && hour < 17) return g.afternoon;
-  if (hour >= 17 && hour < 21) return g.evening;
-  return g.night;
-}
-
 export default function SceneNewYear({ reduced, onNext }) {
   const scope = useRef(null);
   const eyebrowRef = useRef(null);
+  const countRef = useRef(null);
   const titleRef = useRef(null);
   const msgRef = useRef(null);
   const btnRef = useRef(null);
@@ -40,6 +32,47 @@ export default function SceneNewYear({ reduced, onNext }) {
   const ready = useRef(false);
   const loopTweens = useRef([]);
   const timers = useRef([]);
+
+  // Date-aware eyebrow: "A little early, but…" / live "2027 in 3h 12m" / "Good evening!"
+  const [now, setNow] = useState(() => new Date());
+  const eyebrowLabel = getNewYearPhase(now).label;
+
+  // If she's watching on New Year's Eve, midnight flips the greeting and lights up the sky.
+  useEffect(() => {
+    if (getNewYearPhase().phase !== 'countdown') return undefined;
+    let flipped = false;
+    const id = window.setInterval(() => {
+      const next = new Date();
+      const info = getNewYearPhase(next);
+      setNow(next);
+      if (info.phase !== 'countdown' && !flipped) {
+        flipped = true;
+        window.clearInterval(id);
+        sound.play('chime');
+        if (!reduced) {
+          sound.play('firework');
+          const fire = (fx, fy, delay, opts) => {
+            timers.current.push(
+              window.setTimeout(() => {
+                if (fireworks.burst) fireworks.burst(window.innerWidth * fx, window.innerHeight * fy, opts);
+              }, delay)
+            );
+          };
+          fire(0.24, 0.12, 0, { count: 70, power: 3.8 });
+          fire(0.76, 0.16, 280, { count: 70, power: 3.8 });
+          fire(0.5, 0.2, 560, { count: 80, power: 4.2 });
+          if (eyebrowRef.current) {
+            gsap.fromTo(
+              eyebrowRef.current,
+              { scale: 1 },
+              { scale: 1.2, duration: 0.28, yoyo: true, repeat: 1, ease: 'sine.inOut' }
+            );
+          }
+        }
+      }
+    }, 500);
+    return () => window.clearInterval(id);
+  }, [reduced]);
 
   const { contextSafe } = useGSAP(
     () => {
@@ -96,6 +129,7 @@ export default function SceneNewYear({ reduced, onNext }) {
       }
 
       gsap.set(eyebrowRef.current, { autoAlpha: 0, y: 8 });
+      gsap.set(countRef.current, { autoAlpha: 0, scale: 0.35 });
       gsap.set(titleRef.current, { autoAlpha: 0, y: 16, scale: 0.9 });
       gsap.set(msgRef.current, { autoAlpha: 0, y: 12 });
       gsap.set(btnRef.current, { autoAlpha: 0, y: 16, scale: 0.92 });
@@ -105,6 +139,22 @@ export default function SceneNewYear({ reduced, onNext }) {
       // dance!
       const tDance = 0.35;
       const dDance = danceGroove(tl, tDance, { dur: 3.7, baseY: BASE_Y, baseScale: BASE_SCALE });
+
+      // 3 · 2 · 1 in the sky before the fireworks
+      [3, 2, 1].forEach((n, i) => {
+        const t = 0.3 + i * 0.3;
+        tl.call(() => {
+          if (countRef.current) countRef.current.textContent = String(n);
+          sound.play('count');
+        }, null, t);
+        tl.fromTo(
+          countRef.current,
+          { autoAlpha: 0, scale: 0.35, y: 10 },
+          { autoAlpha: 1, scale: 1, y: 0, duration: 0.16, ease: 'back.out(2.4)' },
+          t
+        );
+        tl.to(countRef.current, { autoAlpha: 0, scale: 1.45, duration: 0.14, ease: 'power2.in' }, t + 0.17);
+      });
 
       // one firework spells her name
       tl.call(() => {
@@ -156,6 +206,8 @@ export default function SceneNewYear({ reduced, onNext }) {
       return () => {
         loopTweens.current.forEach((t) => t.kill());
         loopTweens.current = [];
+        timers.current.forEach((t) => window.clearTimeout(t));
+        timers.current = [];
         if (fireworks.clear) fireworks.clear();
       };
     },
@@ -211,9 +263,12 @@ export default function SceneNewYear({ reduced, onNext }) {
       {/* hidden star #3 — twinkling beside the moon */}
       <HiddenStar index={2} reduced={reduced} style={{ left: '78%', top: 'calc(var(--sat) + 54px)' }} />
 
+      {/* 3 · 2 · 1 countdown digits before the fireworks */}
+      <div ref={countRef} className="ny-count" aria-hidden="true" />
+
       <div className="copy copy--mid" style={reduced ? { marginTop: 4 } : undefined}>
         <p ref={eyebrowRef} className="eyebrow">
-          {getTimeGreeting()}
+          {eyebrowLabel}
         </p>
         <h1 ref={titleRef} className="title title-xl">
           {ny.title}
