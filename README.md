@@ -1,0 +1,53 @@
+# New_year
+
+**A Little Box of Happiness — Gouri's New Year 2027 surprise**
+
+A six-scene, full-screen interactive New Year story: a hand-built 3D plush teddy (Three.js / React Three Fiber, no downloaded models), a night that turns from lavender bedroom → plum midnight fireworks → peach dawn, and a letter that ends in a teddy hug. Mobile-first, Vite + React, Tailwind, GSAP, canvas-confetti.
+
+## Run it
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # production build in dist/
+npm run preview  # preview the build
+```
+
+Deploys to Vercel as a static Vite app (`vercel.json` is included; framework preset **Vite**, build `npm run build`, output `dist`).
+
+## What's inside
+
+| Path | What it does |
+|---|---|
+| `src/config/greeting.js` | **All personal content**: her name, new year, every line of copy, final message, UI labels, audio levels. |
+| `src/components/Teddy3D.jsx` | The one teddy. Spheres + capsules only, sheen plush material, glossy eyes with highlights, eyelids by scale, 4 swappable mouths, blush, collar bow, contact shadow, heart prop. Every joint is a nested group exposed through refs. Idle breathing + random blinks live here. |
+| `src/components/GiftBox.jsx` | Procedural gift box: base, hinged lid, lavender ribbon bands + bow, canvas-drawn “For Gouri” tag, inner glow, generous invisible tap target. |
+| `src/components/World.jsx` / `TeddyStage.jsx` | The single WebGL canvas: lights (warm key, lavender fill, pink rim lights), stage, cloud bed, teddy, gift box. `dpr={[1, 1.5]}`, transparent, lazy-loaded. |
+| `src/components/Background.jsx` | Three DOM skies that cross-fade, twinkling stars, balloons, and the moon that travels across the sky as the 6-scene progress indicator. |
+| `src/components/Fireworks.jsx` | 2D-canvas fireworks engine behind the 3D layer: ambient bursts plus a particle firework that spells **GOURI** (text sampled from a canvas). |
+| `src/components/UI.jsx` | Top bar (progress dots + always-visible mute), pill buttons, floating hearts. |
+| `src/components/Fallback.jsx` | Friendly no-WebGL page that still shows the whole letter + final message. |
+| `src/anim/rig.js` | Shared refs to every 3D pivot, plus the gift/poke input routers. |
+| `src/anim/TeddyAnimations.js` | Reusable choreography: `resetTeddy`, `wave`, `rubEyes`, `stretch`, `yawn`, `sneeze`, `wrongPawWave`, `fixEars`, `wobble`, `giggle`, `peekAndBonk`, `danceGroove`, `spinJump`, `openArms`, `holdHeart`, `present`… |
+| `src/anim/GiftAnimations.js` | `resetGiftBox`, `bounceLid`, `shakeGift`, `untieRibbon`, `openLid`. |
+| `src/scenes/Scene*.jsx` | One file per scene. Each owns a GSAP timeline (`useGSAP`), guards against repeat taps, and cleans up after itself. |
+| `src/audio/sound.js` | Original synthesised sound: music-box loop + yawn, sneeze, pop, giggle, boing, bonk, thud, rattle, whoosh, sparkle, chime, firework, hug. Zero audio files. Does nothing until the first gesture. |
+| `src/hooks/useReducedMotion.js` | Reactive `prefers-reduced-motion` hook. |
+| `src/dev/TeddyTest.jsx` | Dev-only teddy test screen: open **`/?test=teddy`** to check blink, wave, giggle and breathing on the teddy alone. |
+
+## The story
+
+1. **Sleeping** — teddy snoozes on a cloud bed, floating “z z z”. “Wake up Teddy”.
+2. **Waking** — one eye, the other, eye rub, stretch, yawn, sneeze with a star burst, “OH! Gouri, you're here?!”, wrong-paw wave (looks at it, switches paws), “Wait… let me fix my ears.”, ears flop and snap back. “Okay, what's next?”
+3. **Gift** — teddy waddles in carrying a huge pink box with a lavender bow, wobbles, drops it, dusts himself off and presents it proudly. Tag reads **For Gouri**. “Tap the gift to open it.”
+4. **Opening** — first tap does nothing; teddy gets confused, peeks at the box and bonks the lid. Second tap: shake, ribbon unties, bow pops off, lid swings open, stars/hearts/confetti, light grows and fills the screen into the next scene.
+5. **Happy New Year 2027** — midnight, balloons, ambient fireworks, teddy dancing and spinning; one firework spells **GOURI**; headline and message arrive; “One last little surprise”.
+6. **Letter** — dawn. Teddy holds a heart while the letter reveals line by line. “Give Teddy a hug” → letter slides away, arms open, he comes forward until he fills the screen, closes his eyes, hearts float up, final message + “Play again”.
+
+## Notes
+
+- **Poke:** when teddy is idle (after the waking sequence, on the New Year scene, and while holding the letter) tapping him makes him giggle and cover his cheeks. Taps are ignored while a timed sequence is running.
+- **Reduced motion:** with `prefers-reduced-motion: reduce`, scene timelines collapse to their end states, the hug jump-cuts to the final pose, fireworks show a single static GOURI burst, and the letter is fully readable from the start. Audio still works.
+- **Sound:** music and effects are generated with WebAudio after the first tap; the mute button is always available; everything works with sound off. Change levels in `greeting.audio`.
+- **WebGL unavailable:** `App.jsx` detects WebGL before mounting the canvas and renders `Fallback.jsx` instead (friendly message + full letter).
+- **Replay:** “Play again” resets to scene 1, clears fireworks/confetti, re-arms the gift, resets the teddy pose from the sleeping scene, and fades in via a soft lavender veil.
