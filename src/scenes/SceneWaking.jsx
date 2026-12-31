@@ -17,6 +17,7 @@ import { rig, rigState, pokeInput, speech } from '../anim/rig';
 import { PillButton, nextTickleLine } from '../components/UI';
 import sound from '../audio/sound';
 import greeting from '../config/greeting';
+import { recordTickle } from '../state/memory';
 
 const copy = greeting.scenes.waking;
 
@@ -177,11 +178,13 @@ export default function SceneWaking({ reduced, onNext }) {
 
   const poke = contextSafe(() => {
     if (reduced) {
+      recordTickle();
       sound.play('giggle');
       if (speech.say) speech.say(nextTickleLine(), 'low');
       return;
     }
     if (!ready.current || busy.current) return;
+    recordTickle();
     busy.current = true;
     sound.play('giggle');
     if (speech.say) speech.say(nextTickleLine(), 'low');

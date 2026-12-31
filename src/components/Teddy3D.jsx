@@ -189,6 +189,47 @@ export default function Teddy3D({ reduced = false }) {
     };
   }, [reduced]);
 
+  // He watches you: teddy's eyes glance toward the pointer / finger, then drift back.
+  useEffect(() => {
+    if (reduced) return undefined;
+    const eL = rig.eyeL.current;
+    const eR = rig.eyeR.current;
+    if (!eL || !eR) return undefined;
+
+    let idleTimer = null;
+    const look = (clientX, clientY) => {
+      const nx = Math.max(-1, Math.min(1, (clientX / window.innerWidth - 0.5) * 2.2));
+      const ny = Math.max(-1, Math.min(1, (clientY / window.innerHeight - 0.36) * 2.4));
+      gsap.to([eL.rotation, eR.rotation], {
+        y: nx * 0.22,
+        x: ny * 0.15,
+        duration: 0.45,
+        ease: 'power3.out',
+        overwrite: 'auto',
+      });
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(() => {
+        gsap.to([eL.rotation, eR.rotation], {
+          y: 0,
+          x: 0,
+          duration: 0.9,
+          ease: 'sine.inOut',
+          overwrite: 'auto',
+        });
+      }, 2600);
+    };
+    const onMove = (e) => look(e.clientX, e.clientY);
+    const onDown = (e) => look(e.clientX, e.clientY);
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerdown', onDown, { passive: true });
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerdown', onDown);
+      window.clearTimeout(idleTimer);
+      gsap.killTweensOf([eL.rotation, eR.rotation]);
+    };
+  }, [reduced]);
+
   const handlePoke = (e) => {
     e.stopPropagation();
     if (pokeInput.onPoke) pokeInput.onPoke();

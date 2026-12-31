@@ -11,16 +11,28 @@ import {
 } from '../anim/TeddyAnimations';
 import { rig, rigState, pokeInput, speech } from '../anim/rig';
 import { fireworks } from '../components/Fireworks';
-import { PillButton, nextTickleLine } from '../components/UI';
+import { HiddenStar, PillButton, nextTickleLine } from '../components/UI';
 import sound from '../audio/sound';
 import greeting from '../config/greeting';
+import { recordTickle } from '../state/memory';
 
 const ny = greeting.scenes.newYear;
 const BASE_Y = -0.14;
 const BASE_SCALE = 0.88;
 
+/** Time-aware greeting: morning / afternoon / evening / still awake? */
+function getTimeGreeting() {
+  const hour = new Date().getHours();
+  const g = greeting.timeGreetings;
+  if (hour >= 5 && hour < 12) return g.morning;
+  if (hour >= 12 && hour < 17) return g.afternoon;
+  if (hour >= 17 && hour < 21) return g.evening;
+  return g.night;
+}
+
 export default function SceneNewYear({ reduced, onNext }) {
   const scope = useRef(null);
+  const eyebrowRef = useRef(null);
   const titleRef = useRef(null);
   const msgRef = useRef(null);
   const btnRef = useRef(null);
@@ -56,7 +68,11 @@ export default function SceneNewYear({ reduced, onNext }) {
         gsap.set(aR.rotation, { x: -0.2, y: 0, z: 2.25 });
         gsap.set(head.rotation, { z: 0.06 });
         setMouth('grin');
-        gsap.set([titleRef.current, msgRef.current, btnRef.current], { autoAlpha: 1, y: 0, scale: 1 });
+        gsap.set([eyebrowRef.current, titleRef.current, msgRef.current, btnRef.current], {
+          autoAlpha: 1,
+          y: 0,
+          scale: 1,
+        });
         ready.current = true;
         timers.current.push(
           window.setTimeout(() => {
@@ -79,6 +95,7 @@ export default function SceneNewYear({ reduced, onNext }) {
         };
       }
 
+      gsap.set(eyebrowRef.current, { autoAlpha: 0, y: 8 });
       gsap.set(titleRef.current, { autoAlpha: 0, y: 16, scale: 0.9 });
       gsap.set(msgRef.current, { autoAlpha: 0, y: 12 });
       gsap.set(btnRef.current, { autoAlpha: 0, y: 16, scale: 0.92 });
@@ -112,7 +129,8 @@ export default function SceneNewYear({ reduced, onNext }) {
       // headline
       const tTitle = 3.3;
       tl.call(() => sound.play('chime'), null, tTitle);
-      tl.to(titleRef.current, { autoAlpha: 1, y: 0, scale: 1, duration: 0.7, ease: 'back.out(1.6)' }, tTitle);
+      tl.to(eyebrowRef.current, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, tTitle - 0.12);
+      tl.to(titleRef.current, { autoAlpha: 1, y: 0, scale: 1, duration: 0.7, ease: 'back.out(1.6)' }, tTitle + 0.04);
       tl.to(msgRef.current, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'power2.out' }, tTitle + 0.55);
 
       // button + ongoing groove
@@ -146,11 +164,13 @@ export default function SceneNewYear({ reduced, onNext }) {
 
   const poke = contextSafe(() => {
     if (reduced) {
+      recordTickle();
       sound.play('giggle');
       if (speech.say) speech.say(nextTickleLine(), 'low');
       return;
     }
     if (!ready.current || busy.current) return;
+    recordTickle();
     busy.current = true;
     sound.play('giggle');
     if (speech.say) speech.say(nextTickleLine(), 'low');
@@ -188,7 +208,13 @@ export default function SceneNewYear({ reduced, onNext }) {
 
   return (
     <div ref={scope} className="ui">
+      {/* hidden star #3 — twinkling beside the moon */}
+      <HiddenStar index={2} reduced={reduced} style={{ left: '78%', top: 'calc(var(--sat) + 54px)' }} />
+
       <div className="copy copy--mid" style={reduced ? { marginTop: 4 } : undefined}>
+        <p ref={eyebrowRef} className="eyebrow">
+          {getTimeGreeting()}
+        </p>
         <h1 ref={titleRef} className="title title-xl">
           {ny.title}
         </h1>

@@ -47,6 +47,9 @@ const greeting = {
       button: 'Give Teddy a hug',
       // playful P.S. at the bottom of the letter
       ps: 'Chaya kudikkan marannu poyittilla, alle?',
+      // scratch-off heart seal on the letter card
+      scratchHint: 'Scratch the heart seal',
+      scratchSecret: "Secret: you're Teddy's favourite human.",
     },
   },
 
@@ -63,6 +66,29 @@ const greeting = {
       'Ayyo, chirippikkalle!',
       "Vayya vayya… don't tickle!",
     ],
+    // after a few tickles in one visit, he starts begging for mercy every other time
+    exhausted: 'Vayya… ini nirthaamo?',
+  },
+
+  // Teddy remembers her on this device (localStorage)
+  memory: {
+    welcomeBack: 'Veendum vannallo!',
+    moreHugs: 'Iniyum oru hug?',
+    skip: 'Skip to the surprise',
+  },
+
+  // Hidden star hunt (all three unlock a little reward after the hug)
+  stars: {
+    rewardTitle: 'Star Collector!',
+    rewardLine: "Teddy's 2027 resolution: make you smile at least once every day.",
+  },
+
+  // Greeting shown above the New Year headline, based on her local time
+  timeGreetings: {
+    morning: 'Good morning!',
+    afternoon: 'Good afternoon!',
+    evening: 'Good evening!',
+    night: 'Still awake?',
   },
 
   // A little Manglish layer for the fun moments (the letter + final message stay English)

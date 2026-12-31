@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import Fireworks from './Fireworks';
+import { useMemory } from '../state/memory';
 
 function seeded(seed) {
   let s = seed % 2147483647;
@@ -24,6 +25,8 @@ const BALLOONS = [
 export default function Background({ scene, reduced }) {
   const isMidnight = scene === 4;
   const isDawn = scene === 5;
+  const memory = useMemory();
+  const starsFound = memory.stars.filter(Boolean).length;
 
   const stars = useMemo(() => {
     const rnd = seeded(20270101);
@@ -112,8 +115,11 @@ export default function Background({ scene, reduced }) {
               width: 'clamp(30px, 8vw, 46px)',
               height: 'clamp(30px, 8vw, 46px)',
               background: 'radial-gradient(circle at 35% 32%, #FFFDF6 0%, #FFEFD2 50%, #F1D6B4 100%)',
-              boxShadow:
-                '0 0 22px 5px rgba(255, 238, 214, 0.45), 0 0 60px 16px rgba(231, 223, 252, 0.22)',
+              boxShadow: `0 0 22px 5px rgba(255, 238, 214, 0.45), 0 0 60px 16px rgba(231, 223, 252, 0.22)${
+                starsFound > 0
+                  ? `, 0 0 ${26 + starsFound * 12}px ${8 + starsFound * 5}px rgba(255, 224, 138, ${0.22 + starsFound * 0.14})`
+                  : ''
+              }`,
             }}
           >
             <span

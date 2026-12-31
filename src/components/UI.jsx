@@ -1,13 +1,16 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { Volume2, VolumeX, Heart } from 'lucide-react';
+import { Volume2, VolumeX, Heart, Star } from 'lucide-react';
 import greeting from '../config/greeting';
 import { speech } from '../anim/rig';
 import sound from '../audio/sound';
+import { updateMemory, useMemory } from '../state/memory';
 
 export function TopBar({ scene, muted, onToggleMute }) {
   const label = muted ? greeting.ui.unmute : greeting.ui.mute;
+  const memory = useMemory();
+  const starsFound = memory.stars.filter(Boolean).length;
   return (
     <div className="topbar">
       <div className="dots" role="img" aria-label={`Scene ${scene + 1} of 6`}>
@@ -17,6 +20,11 @@ export function TopBar({ scene, muted, onToggleMute }) {
             className={`dot ${i === scene ? 'is-active' : i < scene ? 'is-done' : ''}`}
           />
         ))}
+        {starsFound > 0 && (
+          <span className="stars-found" aria-label={`${starsFound} of 3 hidden stars found`}>
+            ★ {starsFound}/3
+          </span>
+        )}
       </div>
       <button
         type="button"
@@ -42,9 +50,12 @@ export function PillButton({ children, className = '', icon: Icon, iconRight: Ic
   );
 }
 
-/** Cycles through teddy's tickle lines — one per poke. */
+/** Cycles through teddy's tickle lines — one per poke. After a few tickles in one visit he begs for mercy. */
 let tickleIndex = 0;
+let sessionTickles = 0;
 export function nextTickleLine() {
+  sessionTickles += 1;
+  if (sessionTickles >= 3 && sessionTickles % 2 === 0) return greeting.tickle.exhausted;
   const lines = greeting.tickle.lines;
   const line = lines[tickleIndex % lines.length];
   tickleIndex = (tickleIndex + 1) % lines.length;
@@ -66,11 +77,8 @@ export function SpeechBubble({ reduced = false }) {
     if (!el) return undefined;
     const say = (text, place = 'low') => {
       if (tlRef.current) tlRef.current.kill();
-      const line = text || greeting.tickle.lines[0];
-      if (textRef.current) textRef.current.textContent = line;
+      if (textRef.current) textRef.current.textContent = text || greeting.tickle.lines[0];
       el.dataset.place = place === 'letter' || place === 'top' ? place : 'low';
-      // teddy says it out loud too (browser speech synthesis; respects mute)
-      sound.speak(line);
       const tl = gsap.timeline();
       if (reduced) {
         tl.set(el, { autoAlpha: 1, scale: 1, y: 0 })
@@ -90,7 +98,6 @@ export function SpeechBubble({ reduced = false }) {
     const hide = () => {
       if (tlRef.current) tlRef.current.kill();
       gsap.set(el, { autoAlpha: 0 });
-      sound.stopSpeech();
     };
     speech.say = say;
     speech.hide = hide;
@@ -189,5 +196,69 @@ export function FloatingHearts({ active, reduced, count = 14 }) {
         </span>
       ))}
     </div>
+  );
+}
+
+/**
+ * A tiny hidden star to hunt for: one in the cloud bed, one near the gift, one by the moon.
+ * Finding all three unlocks a little reward in the final card. Progress is remembered.
+ */
+export function HiddenStar({ index, style, reduced = false }) {
+  const memory = useMemory();
+  const ref = useRef(null);
+  const timers = useRef([]);
+  const [popped, setPopped] = useState(false);
+
+  const found = !!memory.stars[index];
+
+  useEffect(
+    () => () => {
+      timers.current.forEach((t) => window.clearTimeout(t));
+      timers.current = [];
+    },
+    []
+  );
+
+  if (found) return null;
+
+  const collect = (e) => {
+    if (e) e.stopPropagation();
+    if (found || popped) return;
+    setPopped(true);
+    sound.play('sparkle');
+    const el = ref.current;
+    if (el && !reduced) {
+      gsap.to(el, {
+        scale: 1.9,
+        y: -34,
+        rotation: 120,
+        opacity: 0,
+        duration: 0.5,
+        ease: 'power2.out',
+      });
+    }
+    timers.current.push(
+      window.setTimeout(() => {
+        updateMemory((m) => {
+          const next = [...m.stars];
+          next[index] = true;
+          return { stars: next };
+        });
+      }, reduced ? 30 : 420)
+    );
+  };
+
+  return (
+    <button
+      ref={ref}
+      type="button"
+      className="hidden-star"
+      style={style}
+      onClick={collect}
+      aria-label="Hidden star — tap to collect"
+      title="✦"
+    >
+      <Star size={18} fill="currentColor" strokeWidth={1} aria-hidden="true" />
+    </button>
   );
 }

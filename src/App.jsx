@@ -94,6 +94,12 @@ export default function App() {
     setScene(next);
   }, []);
 
+  const skipToLetter = useCallback(() => {
+    if (speech.hide) speech.hide();
+    sceneRef.current = 5;
+    setScene(5);
+  }, []);
+
   const handleReplay = useCallback(() => {
     if (speech.hide) speech.hide();
     if (fireworks.clear) fireworks.clear();
@@ -155,6 +161,7 @@ export default function App() {
           reduced={reduced}
           onNext={goNext}
           onReplay={handleReplay}
+          onSkip={skipToLetter}
         />
       )}
 

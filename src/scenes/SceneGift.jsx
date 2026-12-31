@@ -5,7 +5,7 @@ import { Gift } from 'lucide-react';
 import { EASE, present, resetTeddy, setMouth } from '../anim/TeddyAnimations';
 import { resetGiftBox, GIFT_REST } from '../anim/GiftAnimations';
 import { giftInput, giftRig, rig, rigState, speech } from '../anim/rig';
-import { PillButton } from '../components/UI';
+import { HiddenStar, PillButton } from '../components/UI';
 import sound from '../audio/sound';
 import greeting from '../config/greeting';
 
@@ -210,6 +210,9 @@ export default function SceneGift({ reduced, onNext }) {
 
   return (
     <div ref={scope} className="ui">
+      {/* hidden star #2 — drifting above the gift box */}
+      <HiddenStar index={1} reduced={reduced} style={{ left: '79%', top: '41%' }} />
+
       <div className="bottom">
         <PillButton ref={tapBtn} className="pulse-ring" icon={Gift} onClick={() => tapRef.current && tapRef.current()}>
           {copy.hint}

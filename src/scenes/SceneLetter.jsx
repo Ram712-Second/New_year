@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { Coffee, Heart, RotateCcw } from 'lucide-react';
+import { Coffee, Heart, RotateCcw, Star } from 'lucide-react';
 import {
   holdHeart,
   openArms,
@@ -11,8 +11,10 @@ import {
 } from '../anim/TeddyAnimations';
 import { rig, rigState, pokeInput, speech } from '../anim/rig';
 import { FloatingHearts, PillButton, nextTickleLine } from '../components/UI';
+import ScratchSeal from '../components/ScratchSeal';
 import sound from '../audio/sound';
 import greeting from '../config/greeting';
+import { getMemory, recordTickle, updateMemory, useMemory } from '../state/memory';
 
 const letter = greeting.scenes.letter;
 
@@ -42,6 +44,10 @@ export default function SceneLetter({ reduced, onReplay }) {
   const pulse = useRef(null);
   const [heartsOn, setHeartsOn] = useState(false);
   const [finalOn, setFinalOn] = useState(false);
+  const memory = useMemory();
+  const starsFound = memory.stars.filter(Boolean).length;
+  const allStars = starsFound >= 3;
+  const manyHugs = useRef(getMemory().hugs >= 4).current;
 
   const pose = getLetterPose();
 
@@ -74,6 +80,7 @@ export default function SceneLetter({ reduced, onReplay }) {
         gsap.set(lineRefs.current, { autoAlpha: 1, y: 0 });
         gsap.set(psRef.current, { autoAlpha: 1, y: 0 });
         gsap.set(hugWrapRef.current, { autoAlpha: 1, y: 0, scale: 1 });
+        if (manyHugs && speech.say) speech.say(greeting.memory.moreHugs, 'letter');
         return undefined;
       }
 
@@ -92,6 +99,12 @@ export default function SceneLetter({ reduced, onReplay }) {
       // playful P.S. appears after the letter
       tl.to(psRef.current, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out' }, 4.36);
       tl.to(hugWrapRef.current, { autoAlpha: 1, y: 0, scale: 1, duration: 0.55, ease: 'back.out(1.7)' }, 4.88);
+      // after many hugs: “Iniyum oru hug?”
+      if (manyHugs) {
+        tl.call(() => {
+          if (speech.say) speech.say(greeting.memory.moreHugs, 'letter');
+        }, null, 1.35);
+      }
 
       // gentle heart pulse while waiting
       if (heart) {
@@ -117,6 +130,7 @@ export default function SceneLetter({ reduced, onReplay }) {
   const startHug = contextSafe(() => {
     if (hugging.current) return;
     hugging.current = true;
+    updateMemory((m) => ({ hugs: m.hugs + 1 }));
     if (pulse.current) {
       pulse.current.kill();
       pulse.current = null;
@@ -197,11 +211,13 @@ export default function SceneLetter({ reduced, onReplay }) {
 
   const poke = contextSafe(() => {
     if (reduced) {
+      recordTickle();
       sound.play('giggle');
       if (speech.say) speech.say(nextTickleLine(), 'letter');
       return;
     }
     if (hugging.current || busy.current) return;
+    recordTickle();
     busy.current = true;
     sound.play('giggle');
     if (speech.say) speech.say(nextTickleLine(), 'letter');
@@ -237,9 +253,8 @@ export default function SceneLetter({ reduced, onReplay }) {
     <div ref={scope} className="ui">
       {/* the letter card */}
       <div ref={cardRef} className="letter-card">
-        <span className="letter-seal" aria-hidden="true">
-          <Heart size={16} fill="currentColor" strokeWidth={0} />
-        </span>
+        {/* scratch-off heart seal — scratch the pink foil to reveal a tiny secret */}
+        <ScratchSeal />
         {letter.lines.map((line, i) => (
           <p
             key={i}
@@ -283,7 +298,21 @@ export default function SceneLetter({ reduced, onReplay }) {
             <p className="font-heading text-[clamp(1.12rem,4.6vw,1.5rem)] font-semibold leading-snug text-[#59435F]">
               {greeting.hug.finalMessage}
             </p>
-            <button ref={againRef} type="button" className="btn btn-plum mt-5" onClick={handleReplay}>
+            {allStars && (
+              <div className="star-reward">
+                <div className="star-reward-title">
+                  <Star size={13} fill="currentColor" strokeWidth={0} aria-hidden="true" />
+                  <span>{greeting.stars.rewardTitle}</span>
+                </div>
+                <p>{greeting.stars.rewardLine}</p>
+              </div>
+            )}
+            <p className="hug-stamp">
+              {`Hug #${Math.max(1, memory.hugs)} · Visit #${memory.visits}${
+                starsFound > 0 ? ` · ★ ${starsFound}/3` : ''
+              }`}
+            </p>
+            <button ref={againRef} type="button" className="btn btn-plum mt-4" onClick={handleReplay}>
               <RotateCcw size={18} strokeWidth={2.5} aria-hidden="true" />
               <span>{greeting.hug.again}</span>
             </button>
