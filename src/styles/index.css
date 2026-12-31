@@ -423,6 +423,65 @@ button {
     pointer-events: none;
   }
 
+  /* ---------- teddy's speech bubble ---------- */
+  .speech-bubble {
+    position: absolute;
+    z-index: 24;
+    width: max-content;
+    max-width: 86vw;
+    pointer-events: none;
+    padding: 8px 16px 9px;
+    border-radius: 16px;
+    background: #fff7ee;
+    border: 2px solid rgba(240, 112, 154, 0.55);
+    color: var(--plum);
+    font-family: 'Fredoka', system-ui, sans-serif;
+    font-weight: 600;
+    font-size: clamp(0.82rem, 3.7vw, 0.98rem);
+    line-height: 1.2;
+    white-space: nowrap;
+    box-shadow: 0 12px 24px rgba(27, 15, 51, 0.28);
+    opacity: 0;
+    visibility: hidden;
+    will-change: transform, opacity;
+  }
+  .speech-bubble[data-place='low'] {
+    left: 0;
+    right: 0;
+    top: 71.5%;
+    margin-inline: auto;
+  }
+  .speech-bubble[data-place='low']::after {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: calc(50% - 5px);
+    width: 10px;
+    height: 10px;
+    background: #fff7ee;
+    border-left: 2px solid rgba(240, 112, 154, 0.55);
+    border-top: 2px solid rgba(240, 112, 154, 0.55);
+    border-top-left-radius: 3px;
+    transform: rotate(45deg);
+  }
+  .speech-bubble[data-place='letter'] {
+    right: 4.5%;
+    top: 19%;
+  }
+  .speech-bubble[data-place='letter']::after {
+    content: '';
+    position: absolute;
+    left: -6px;
+    bottom: 12px;
+    width: 10px;
+    height: 10px;
+    background: #fff7ee;
+    border-left: 2px solid rgba(240, 112, 154, 0.55);
+    border-bottom: 2px solid rgba(240, 112, 154, 0.55);
+    border-bottom-left-radius: 3px;
+    transform: rotate(45deg);
+  }
+
   /* ---------- jumping stars / hearts (DOM particles) ---------- */
   .fx-layer {
     position: absolute;
@@ -662,6 +721,11 @@ button {
     min-height: 48px;
     padding: 0 22px;
     font-size: 0.95rem;
+  }
+  .speech-bubble[data-place='letter'] {
+    right: auto;
+    left: 35%;
+    top: 20%;
   }
 }
 

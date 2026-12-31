@@ -4,9 +4,11 @@ import gsap from 'gsap';
 import * as THREE from 'three';
 import { Eye, Hand, Laugh, RotateCcw } from 'lucide-react';
 import Teddy3D from '../components/Teddy3D';
-import { giggle, resetTeddy, wave } from '../anim/TeddyAnimations';
-import { rig, rigState, pokeInput } from '../anim/rig';
-import { PillButton } from '../components/UI';
+import { resetTeddy, tickle, wave } from '../anim/TeddyAnimations';
+import { rig, rigState, pokeInput, speech } from '../anim/rig';
+import { PillButton, SpeechBubble } from '../components/UI';
+import sound from '../audio/sound';
+import greeting from '../config/greeting';
 
 /**
  * Dev-only test screen for the 3D teddy himself: /?test=teddy
@@ -25,14 +27,17 @@ export default function TeddyTest() {
     const poke = () => {
       if (busy.current) return;
       busy.current = true;
-      setMood('giggle');
+      setMood('tickle');
+      sound.play('giggle');
+      if (speech.say) speech.say(greeting.tickle.line, 'low');
       const tl = gsap.timeline({
         onComplete: () => {
           busy.current = false;
           setMood('idle');
         },
       });
-      giggle(tl, 0);
+      tickle(tl, 0);
+      tl.call(() => sound.play('giggle'), null, 0.74);
       tweens.current.push(tl);
     };
 
@@ -83,10 +88,15 @@ export default function TeddyTest() {
       tl.to([eL.scale, eR.scale], { y: 0.08, duration: 0.09, ease: 'power2.in' }, 0.05);
       tl.to([eL.scale, eR.scale], { y: 1, duration: 0.16, ease: 'power2.out' }, 0.16);
     }, 'blink');
-  const doGiggle = () =>
+  const doTickle = () => {
+    if (busy.current) return;
+    sound.play('giggle');
+    if (speech.say) speech.say(greeting.tickle.line, 'low');
     run((tl) => {
-      giggle(tl, 0.05);
-    }, 'giggle');
+      tickle(tl, 0.05);
+      tl.call(() => sound.play('giggle'), null, 0.8);
+    }, 'tickle');
+  };
   const doReset = () => {
     if (busy.current) return;
     resetTeddy();
@@ -120,7 +130,7 @@ export default function TeddyTest() {
           <h1 className="title">{mood === 'idle' ? 'Blink, breathe, wave.' : `Playing: ${mood}`}</h1>
         </div>
         <div className="bottom">
-          <p className="hint">Tap Teddy to poke him.</p>
+          <p className="hint">Tap Teddy to tickle him.</p>
           <div className="flex flex-wrap items-center justify-center gap-2">
             <PillButton icon={Hand} onClick={doWave}>
               Wave
@@ -128,8 +138,8 @@ export default function TeddyTest() {
             <PillButton className="btn-plum" icon={Eye} onClick={doBlink}>
               Blink
             </PillButton>
-            <PillButton className="btn-plum" icon={Laugh} onClick={doGiggle}>
-              Giggle
+            <PillButton className="btn-plum" icon={Laugh} onClick={doTickle}>
+              Tickle
             </PillButton>
             <PillButton className="btn-ghost" icon={RotateCcw} onClick={doReset}>
               Reset
@@ -137,6 +147,8 @@ export default function TeddyTest() {
           </div>
         </div>
       </div>
+
+      <SpeechBubble />
     </div>
   );
 }

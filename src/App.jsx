@@ -3,7 +3,7 @@ import confetti from 'canvas-confetti';
 import { Heart } from 'lucide-react';
 import greeting from './config/greeting';
 import Background from './components/Background';
-import { TopBar } from './components/UI';
+import { SpeechBubble, TopBar } from './components/UI';
 import Fallback from './components/Fallback';
 import useReducedMotion from './hooks/useReducedMotion';
 import sound from './audio/sound';
@@ -155,6 +155,8 @@ export default function App() {
           onReplay={handleReplay}
         />
       )}
+
+      <SpeechBubble reduced={reduced} />
 
       <TopBar scene={scene} muted={muted} onToggleMute={toggleMute} />
 

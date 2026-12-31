@@ -454,6 +454,85 @@ export function giggle(tl, at, { baseScale = 1 } = {}) {
   return 1.85;
 }
 
+/**
+ * Tickle reaction: paws fly to the cheeks, eyes squeeze shut, and Teddy squirms
+ * and shakes with laughing wiggles. Returns total duration (~2.3s).
+ */
+export function tickle(tl, at, { baseScale = 1 } = {}) {
+  const root = R('root');
+  const aL = R('armL');
+  const aR = R('armR');
+  const head = R('head');
+  const eL = R('eyeL');
+  const eR = R('eyeR');
+  const earL = R('earL');
+  const earR = R('earR');
+  const blushL = R('blushL');
+  const blushR = R('blushR');
+  if (!root || !aL || !aR) return 0;
+
+  const baseX = root.position.x;
+  const baseY = root.position.y;
+  const baseZ = root.rotation.z;
+  const t = gsap.timeline();
+
+  t.call(() => setMouth('grin'), null, 0);
+  if (eL && eR) {
+    t.call(() => { rigState.eyesOpen = false; }, null, 0.04);
+    t.to([eL.scale, eR.scale], { y: 0.3, duration: 0.18, ease: 'sine.out' }, 0);
+  }
+  if (blushL && blushR) {
+    t.to([blushL.scale, blushR.scale], { x: 1.28, y: 0.88, z: 0.3, duration: 0.3, ease: 'back.out(1.6)' }, 0);
+  }
+  // paws up to the cheeks
+  t.to(aL.rotation, { x: -2.28, z: 0.74, duration: 0.3, ease: EASE.back }, 0);
+  t.to(aR.rotation, { x: -2.28, z: -0.74, duration: 0.3, ease: EASE.back }, 0.04);
+  if (head) t.to(head.rotation, { x: 0.12, y: 0, z: 0.06, duration: 0.25, ease: EASE.inOut }, 0);
+
+  // laughing squirm: side-to-side body wiggle, little hops, fluttering paws, flopping ears
+  const beat = 0.17;
+  const n = 9;
+  for (let i = 0; i < n; i += 1) {
+    const b = 0.3 + i * beat;
+    const dir = i % 2 === 0 ? 1 : -1;
+    t.to(root.rotation, { z: baseZ + dir * 0.075, duration: beat * 0.5, ease: 'sine.inOut' }, b);
+    t.to(root.position, { x: baseX + dir * 0.04, duration: beat * 0.5, ease: 'sine.inOut' }, b);
+    t.to(root.position, { y: baseY + (i % 2 === 0 ? 0.045 : 0.02), duration: beat * 0.45, ease: 'sine.out' }, b);
+    t.to(root.position, { y: baseY, duration: beat * 0.5, ease: 'sine.in' }, b + beat * 0.5);
+    t.to(root.scale, { x: baseScale * 1.03, y: baseScale * 0.972, z: baseScale * 1.03, duration: beat * 0.45, ease: 'sine.inOut' }, b);
+    t.to(root.scale, { x: baseScale, y: baseScale, z: baseScale, duration: beat * 0.5, ease: 'sine.inOut' }, b + beat * 0.5);
+    if (head) {
+      t.to(head.rotation, { z: dir * 0.1, y: dir * 0.09, duration: beat * 0.5, ease: 'sine.inOut' }, b);
+      t.to(head.rotation, { z: -dir * 0.1, y: -dir * 0.09, duration: beat * 0.5, ease: 'sine.inOut' }, b + beat * 0.5);
+    }
+    t.to(aL.rotation, { z: 0.74 + dir * 0.1, x: -2.18, duration: beat * 0.5, ease: 'sine.inOut' }, b);
+    t.to(aR.rotation, { z: -0.74 + dir * 0.1, x: -2.18, duration: beat * 0.5, ease: 'sine.inOut' }, b);
+    if (earL) t.to(earL.rotation, { z: dir * 0.2, duration: beat * 0.5, ease: 'sine.inOut' }, b);
+    if (earR) t.to(earR.rotation, { z: dir * 0.2, duration: beat * 0.5, ease: 'sine.inOut' }, b);
+  }
+  const end = 0.3 + n * beat; // ~1.83s
+
+  // settle back
+  t.to(root.rotation, { z: baseZ, duration: 0.3, ease: EASE.inOut }, end);
+  t.to(root.position, { x: baseX, y: baseY, duration: 0.32, ease: EASE.inOut }, end);
+  t.to(root.scale, { x: baseScale, y: baseScale, z: baseScale, duration: 0.3, ease: EASE.inOut }, end);
+  t.to(aL.rotation, { x: 0, z: 0, duration: 0.38, ease: EASE.inOut }, end + 0.05);
+  t.to(aR.rotation, { x: 0, z: 0, duration: 0.38, ease: EASE.inOut }, end + 0.05);
+  if (head) t.to(head.rotation, { x: 0, y: 0, z: 0, duration: 0.36, ease: EASE.inOut }, end);
+  if (earL) t.to(earL.rotation, { z: 0, duration: 0.36, ease: EASE.inOut }, end);
+  if (earR) t.to(earR.rotation, { z: 0, duration: 0.36, ease: EASE.inOut }, end);
+  if (blushL && blushR) {
+    t.to([blushL.scale, blushR.scale], { x: 1, y: 0.68, z: 0.24, duration: 0.4, ease: EASE.inOut }, end + 0.1);
+  }
+  if (eL && eR) {
+    t.call(() => { rigState.eyesOpen = true; }, null, end + 0.1);
+    t.to([eL.scale, eR.scale], { y: 1, duration: 0.26, ease: EASE.back }, end + 0.1);
+  }
+  t.call(() => setMouth('smile'), null, end + 0.15);
+  tl.add(t, at);
+  return end + 0.5;
+}
+
 /** Confused peek at the gift and a little bonk on its lid. */
 export function peekAndBonk(tl, at, { fromX = -0.35, peekX = -0.04, onBonk = null } = {}) {
   const root = R('root');

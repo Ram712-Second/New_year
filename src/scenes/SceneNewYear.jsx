@@ -4,12 +4,12 @@ import { useGSAP } from '@gsap/react';
 import { ArrowRight } from 'lucide-react';
 import {
   danceGroove,
-  giggle,
   resetTeddy,
   setMouth,
   spinJump,
+  tickle,
 } from '../anim/TeddyAnimations';
-import { rig, rigState, pokeInput } from '../anim/rig';
+import { rig, rigState, pokeInput, speech } from '../anim/rig';
 import { fireworks } from '../components/Fireworks';
 import { PillButton } from '../components/UI';
 import sound from '../audio/sound';
@@ -142,13 +142,17 @@ export default function SceneNewYear({ reduced, onNext }) {
   const poke = contextSafe(() => {
     if (reduced) {
       sound.play('giggle');
+      if (speech.say) speech.say(greeting.tickle.line, 'low');
       return;
     }
     if (!ready.current || busy.current) return;
     busy.current = true;
     sound.play('giggle');
+    if (speech.say) speech.say(greeting.tickle.line, 'low');
     const wasRunning = loopTweens.current.map((t) => !t.paused());
     loopTweens.current.forEach((t) => t.pause());
+    const aL = rig.armL.current;
+    const aR = rig.armR.current;
     const tl = gsap.timeline({
       onComplete: () => {
         busy.current = false;
@@ -157,7 +161,11 @@ export default function SceneNewYear({ reduced, onNext }) {
         });
       },
     });
-    giggle(tl, 0, { baseScale: BASE_SCALE });
+    tickle(tl, 0, { baseScale: BASE_SCALE });
+    tl.call(() => sound.play('giggle'), null, 0.74);
+    // settle back into the dancing pose before the groove loop resumes
+    if (aL) tl.to(aL.rotation, { z: -2.25, x: -0.2, duration: 0.3, ease: 'power2.out' }, 2.34);
+    if (aR) tl.to(aR.rotation, { z: 2.25, x: -0.2, duration: 0.3, ease: 'power2.out' }, 2.34);
   });
 
   useEffect(() => {

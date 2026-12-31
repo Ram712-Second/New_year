@@ -25,7 +25,7 @@ Deploys to Vercel as a static Vite app (`vercel.json` is included; framework pre
 | `src/components/World.jsx` / `TeddyStage.jsx` | The single WebGL canvas: lights (warm key, lavender fill, pink rim lights), stage, cloud bed, teddy, gift box. `dpr={[1, 1.5]}`, transparent, lazy-loaded. |
 | `src/components/Background.jsx` | Three DOM skies that cross-fade, twinkling stars, balloons, and the moon that travels across the sky as the 6-scene progress indicator. |
 | `src/components/Fireworks.jsx` | 2D-canvas fireworks engine behind the 3D layer: ambient bursts plus a particle firework that spells **GOURI** (text sampled from a canvas). |
-| `src/components/UI.jsx` | Top bar (progress dots + always-visible mute), pill buttons, floating hearts. |
+| `src/components/UI.jsx` | Top bar (progress dots + always-visible mute), pill buttons, teddy's speech bubble (`SpeechBubble`, driven by `speech.say(text, place)`), floating hearts. |
 | `src/components/Fallback.jsx` | Friendly no-WebGL page that still shows the whole letter + final message. |
 | `src/anim/rig.js` | Shared refs to every 3D pivot, plus the gift/poke input routers. |
 | `src/anim/TeddyAnimations.js` | Reusable choreography: `resetTeddy`, `wave`, `rubEyes`, `stretch`, `yawn`, `sneeze`, `wrongPawWave`, `fixEars`, `wobble`, `giggle`, `peekAndBonk`, `danceGroove`, `spinJump`, `openArms`, `holdHeart`, `present`… |
@@ -46,7 +46,7 @@ Deploys to Vercel as a static Vite app (`vercel.json` is included; framework pre
 
 ## Notes
 
-- **Poke:** when teddy is idle (after the waking sequence, on the New Year scene, and while holding the letter) tapping him makes him giggle and cover his cheeks. Taps are ignored while a timed sequence is running.
+- **Poke = tickle:** when teddy is idle (after the waking sequence, on the New Year scene, and while holding the letter) tapping him makes him burst into a squirming tickle-laugh — paws fly to his cheeks, eyes squeeze shut, blush grows, ears flap — and a little speech bubble pops up saying **“Don't tickle me!”** (text lives in `greeting.tickle.line`). Taps are ignored while a timed sequence is running; the hidden gift box no longer swallows those taps.
 - **Two taps to open:** the tap on the gift in scene 3 enters the Opening scene, where teddy's confused peek + lid bonk plays on its own; the following tap opens the box. Taps during any running sequence are ignored, and hidden buttons are not clickable.
 - **Reduced motion:** with `prefers-reduced-motion: reduce`, scene timelines collapse to their end states (the stubborn beat is skipped, so the gift opens on the first tap in Opening), the hug jump-cuts to the final pose, fireworks show a single static GOURI burst, and the letter is fully readable from the start. Audio still works.
 - **Sound:** music and effects are generated with WebAudio after the first tap; the mute button is always available; everything works with sound off. Change levels in `greeting.audio`.

@@ -71,3 +71,8 @@ export function tapGift() {
 export const pokeInput = {
   onPoke: null,
 };
+
+/** Speech-bubble routing: teddy's little spoken lines (e.g. "Don't tickle me!"). */
+export const speech = {
+  say: null,
+};

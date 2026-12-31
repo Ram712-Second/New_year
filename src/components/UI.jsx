@@ -1,8 +1,9 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { Volume2, VolumeX, Heart } from 'lucide-react';
 import greeting from '../config/greeting';
+import { speech } from '../anim/rig';
 
 export function TopBar({ scene, muted, onToggleMute }) {
   const label = muted ? greeting.ui.unmute : greeting.ui.mute;
@@ -37,6 +38,52 @@ export function PillButton({ children, className = '', icon: Icon, iconRight: Ic
       <span>{children}</span>
       {IconRight ? <IconRight size={18} strokeWidth={2.5} aria-hidden="true" /> : null}
     </button>
+  );
+}
+
+/**
+ * Teddy's speech bubble. Any scene can call `speech.say(text, place)` —
+ * place is 'low' (below Teddy, over the bottom area) or 'letter' (beside small Teddy).
+ */
+export function SpeechBubble({ reduced = false }) {
+  const bubbleRef = useRef(null);
+  const textRef = useRef(null);
+  const tlRef = useRef(null);
+
+  useEffect(() => {
+    const el = bubbleRef.current;
+    if (!el) return undefined;
+    const say = (text, place = 'low') => {
+      if (tlRef.current) tlRef.current.kill();
+      if (textRef.current) textRef.current.textContent = text || greeting.tickle.line;
+      el.dataset.place = place === 'letter' ? 'letter' : 'low';
+      const tl = gsap.timeline();
+      if (reduced) {
+        tl.set(el, { autoAlpha: 1, scale: 1, y: 0 })
+          .to(el, { autoAlpha: 1, duration: 1.7 })
+          .to(el, { autoAlpha: 0, duration: 0.3 });
+      } else {
+        tl.fromTo(
+          el,
+          { autoAlpha: 0, y: 12, scale: 0.55 },
+          { autoAlpha: 1, y: 0, scale: 1, duration: 0.34, ease: 'back.out(2.2)' }
+        )
+          .to(el, { duration: 1.35 })
+          .to(el, { autoAlpha: 0, y: -8, scale: 0.9, duration: 0.26, ease: 'power2.in' });
+      }
+      tlRef.current = tl;
+    };
+    speech.say = say;
+    return () => {
+      if (tlRef.current) tlRef.current.kill();
+      if (speech.say === say) speech.say = null;
+    };
+  }, [reduced]);
+
+  return (
+    <div ref={bubbleRef} className="speech-bubble" data-place="low" role="status" aria-live="polite">
+      <span ref={textRef}>{greeting.tickle.line}</span>
+    </div>
   );
 }
 

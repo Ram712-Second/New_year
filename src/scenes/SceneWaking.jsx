@@ -4,16 +4,16 @@ import { useGSAP } from '@gsap/react';
 import { ArrowRight, Star } from 'lucide-react';
 import {
   fixEars,
-  giggle,
   resetTeddy,
   rubEyes,
   setMouth,
   sneeze,
   stretch,
+  tickle,
   wrongPawWave,
   yawn,
 } from '../anim/TeddyAnimations';
-import { rig, rigState, pokeInput } from '../anim/rig';
+import { rig, rigState, pokeInput, speech } from '../anim/rig';
 import { PillButton } from '../components/UI';
 import sound from '../audio/sound';
 import greeting from '../config/greeting';
@@ -170,17 +170,20 @@ export default function SceneWaking({ reduced, onNext }) {
   const poke = contextSafe(() => {
     if (reduced) {
       sound.play('giggle');
+      if (speech.say) speech.say(greeting.tickle.line, 'low');
       return;
     }
     if (!ready.current || busy.current) return;
     busy.current = true;
     sound.play('giggle');
+    if (speech.say) speech.say(greeting.tickle.line, 'low');
     const tl = gsap.timeline({
       onComplete: () => {
         busy.current = false;
       },
     });
-    giggle(tl, 0);
+    tickle(tl, 0);
+    tl.call(() => sound.play('giggle'), null, 0.74);
   });
 
   useEffect(() => {

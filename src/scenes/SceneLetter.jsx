@@ -3,13 +3,13 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { Heart, RotateCcw } from 'lucide-react';
 import {
-  giggle,
   holdHeart,
   openArms,
   resetTeddy,
   setMouth,
+  tickle,
 } from '../anim/TeddyAnimations';
-import { rig, rigState, pokeInput } from '../anim/rig';
+import { rig, rigState, pokeInput, speech } from '../anim/rig';
 import { FloatingHearts, PillButton } from '../components/UI';
 import sound from '../audio/sound';
 import greeting from '../config/greeting';
@@ -193,18 +193,22 @@ export default function SceneLetter({ reduced, onReplay }) {
   const poke = contextSafe(() => {
     if (reduced) {
       sound.play('giggle');
+      if (speech.say) speech.say(greeting.tickle.line, 'letter');
       return;
     }
     if (hugging.current || busy.current) return;
     busy.current = true;
     sound.play('giggle');
+    if (speech.say) speech.say(greeting.tickle.line, 'letter');
     const tl = gsap.timeline({
       onComplete: () => {
         busy.current = false;
       },
     });
-    giggle(tl, 0, { baseScale: pose.scale });
-    holdHeart(tl, 1.86, { dur: 0.4 });
+    tickle(tl, 0, { baseScale: pose.scale });
+    tl.call(() => sound.play('giggle'), null, 0.74);
+    // take the heart back into both paws
+    holdHeart(tl, 2.24, { dur: 0.45 });
   });
 
   useEffect(() => {

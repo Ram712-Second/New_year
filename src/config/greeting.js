@@ -53,6 +53,11 @@ const greeting = {
     again: 'Play again',
   },
 
+  // Teddy's line when she pokes/tickles him
+  tickle: {
+    line: "Don't tickle me!",
+  },
+
   // Small helper labels
   ui: {
     mute: 'Mute sound',

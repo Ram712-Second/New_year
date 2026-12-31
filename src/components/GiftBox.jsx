@@ -193,10 +193,11 @@ export default function GiftBox({ visible = false }) {
         <meshBasicMaterial map={tag.tex} transparent toneMapped={false} />
       </mesh>
 
-      {/* generous invisible tap target */}
+      {/* generous invisible tap target — only raycastable while the box is actually on screen */}
       <mesh
         ref={giftRig.hit}
         position={[0.05, 0.25, 0.2]}
+        raycast={visible ? THREE.Mesh.prototype.raycast : () => null}
         onPointerDown={handleTap}
         onPointerOver={(e) => {
           e.stopPropagation();
