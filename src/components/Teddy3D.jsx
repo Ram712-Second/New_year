@@ -4,6 +4,46 @@ import gsap from 'gsap';
 import { rig, rigState, pokeInput } from '../anim/rig';
 
 const SEG = 28;
+const SIDES = [1, -1]; // +1 = right of screen, -1 = left
+
+// Paw & sole bean positions (relative to each paw sphere).
+const ARM_TOES = [
+  [-0.029, 0.086, 0.108],
+  [0.029, 0.086, 0.108],
+  [-0.073, 0.063, 0.101],
+  [0.073, 0.063, 0.101],
+];
+const FOOT_TOES = [
+  [-0.033, 0.062, 0.116],
+  [0.033, 0.062, 0.116],
+  [-0.08, 0.038, 0.112],
+  [0.08, 0.038, 0.112],
+];
+
+/** Softly tapered plush limb: rounded ends, gentle bulge. Axis along -Y, top at y = 0. */
+function makeLimbGeometry({ length, rTop, rBot, bulge = 0.02, bulgePow = 1.3, radial = 24 }) {
+  const pts = [];
+  const cap = 7;
+  const yStart = -length + rBot; // bottom equator
+  const yEnd = -rTop; // top equator
+  for (let i = 0; i <= cap; i += 1) {
+    const a = (i / cap) * (Math.PI / 2);
+    pts.push(new THREE.Vector2(Math.max(0.0001, rBot * Math.sin(a)), yStart - rBot * Math.cos(a)));
+  }
+  const steps = 12;
+  for (let i = 1; i < steps; i += 1) {
+    const t = i / steps;
+    const r = rBot + (rTop - rBot) * t + bulge * Math.sin(Math.PI * Math.pow(t, bulgePow));
+    pts.push(new THREE.Vector2(r, yStart + (yEnd - yStart) * t));
+  }
+  for (let i = 0; i <= cap; i += 1) {
+    const a = (i / cap) * (Math.PI / 2);
+    pts.push(new THREE.Vector2(Math.max(0.0001, rTop * Math.cos(a)), yEnd + rTop * Math.sin(a)));
+  }
+  const geo = new THREE.LatheGeometry(pts, radial);
+  geo.computeVertexNormals();
+  return geo;
+}
 
 function makeShadowTexture() {
   const c = document.createElement('canvas');
@@ -59,6 +99,7 @@ function makeMaterials() {
       sheenColor: new THREE.Color('#FFFFFF'),
       sheenRoughness: 0.8,
     }),
+    pad: new THREE.MeshStandardMaterial({ color: '#F7D6BE', roughness: 0.92 }),
     pink: new THREE.MeshStandardMaterial({ color: '#F7A6BE', roughness: 0.85 }),
     ribbon: new THREE.MeshStandardMaterial({ color: '#F58FB4', roughness: 0.6 }),
     ribbonDeep: new THREE.MeshStandardMaterial({ color: '#E9789F', roughness: 0.55 }),
@@ -97,14 +138,16 @@ export default function Teddy3D({ reduced = false }) {
   const M = useMemo(makeMaterials, []);
   const shadowTex = useMemo(makeShadowTexture, []);
   const heartGeo = useMemo(makeHeartGeometry, []);
+  const legGeo = useMemo(() => makeLimbGeometry({ length: 0.42, rTop: 0.17, rBot: 0.15, bulge: 0.022 }), []);
 
   useEffect(
     () => () => {
       Object.values(M).forEach((m) => m.dispose());
       shadowTex.dispose();
       heartGeo.dispose();
+      legGeo.dispose();
     },
-    [M, shadowTex, heartGeo]
+    [M, shadowTex, heartGeo, legGeo]
   );
 
   // Breathing (idle) + random blinks. Skipped entirely for reduced motion.
@@ -165,23 +208,35 @@ export default function Teddy3D({ reduced = false }) {
         <meshBasicMaterial map={shadowTex} transparent depthWrite={false} />
       </mesh>
 
-      {/* (2) legs — static apart from dance kicks */}
-      <group ref={rig.legL} position={[-0.28, -0.6, 0.04]}>
-        <mesh position={[0, -0.02, 0.16]} rotation-x={Math.PI / 2} material={M.caramel}>
-          <capsuleGeometry args={[0.19, 0.24, 8, 16]} />
-        </mesh>
-        <mesh position={[0, -0.02, 0.42]} scale={[1, 0.92, 0.42]} material={M.cream}>
-          <sphereGeometry args={[0.15, 20, 14]} />
-        </mesh>
-      </group>
-      <group ref={rig.legR} position={[0.28, -0.6, 0.04]}>
-        <mesh position={[0, -0.02, 0.16]} rotation-x={Math.PI / 2} material={M.caramel}>
-          <capsuleGeometry args={[0.19, 0.24, 8, 16]} />
-        </mesh>
-        <mesh position={[0, -0.02, 0.42]} scale={[1, 0.92, 0.42]} material={M.cream}>
-          <sphereGeometry args={[0.15, 20, 14]} />
-        </mesh>
-      </group>
+      {/* (2) legs — hip pivots: chubby plush legs with proper paw pads and toe beans */}
+      {SIDES.map((s) => (
+        <group key={`leg-${s}`} ref={s === 1 ? rig.legR : rig.legL} position={[s * 0.28, -0.6, 0.04]}>
+          <group position={[0, -0.02, -0.02]}>
+            {/* thigh tucked into the torso */}
+            <mesh position={[s * 0.004, 0, -0.015]} material={M.caramel}>
+              <sphereGeometry args={[0.19, SEG, 22]} />
+            </mesh>
+            {/* softly tapered leg pointing forward */}
+            <mesh geometry={legGeo} material={M.caramel} rotation-x={-Math.PI / 2} />
+            {/* foot paw */}
+            <group position={[s * 0.006, -0.03, 0.36]}>
+              <mesh scale={[1, 0.92, 0.84]} material={M.caramel}>
+                <sphereGeometry args={[0.175, SEG, 22]} />
+              </mesh>
+              {/* sole pad */}
+              <mesh position={[0, -0.05, 0.124]} scale={[0.95, 1.05, 0.34]} material={M.pad}>
+                <sphereGeometry args={[0.098, 22, 16]} />
+              </mesh>
+              {/* toe beans */}
+              {FOOT_TOES.map((p, i) => (
+                <mesh key={i} position={p} scale={[1, 1.15, 0.5]} material={M.pad}>
+                  <sphereGeometry args={[0.032, 16, 12]} />
+                </mesh>
+              ))}
+            </group>
+          </group>
+        </group>
+      ))}
 
       {/* (3) breathing torso + cream belly */}
       <group ref={rig.breath}>
@@ -217,23 +272,30 @@ export default function Teddy3D({ reduced = false }) {
         </mesh>
       </group>
 
-      {/* (4) arms — shoulder pivots */}
-      <group ref={rig.armL} position={[-0.5, 0.16, 0.03]}>
-        <mesh position={[-0.1, -0.22, 0.06]} rotation-z={-0.32} material={M.caramel}>
-          <capsuleGeometry args={[0.145, 0.26, 8, 16]} />
-        </mesh>
-        <mesh position={[-0.185, -0.47, 0.12]} rotation-z={-0.32} scale={[0.95, 0.95, 0.6]} material={M.cream}>
-          <sphereGeometry args={[0.105, 18, 12]} />
-        </mesh>
-      </group>
-      <group ref={rig.armR} position={[0.5, 0.16, 0.03]}>
-        <mesh position={[0.1, -0.22, 0.06]} rotation-z={0.32} material={M.caramel}>
-          <capsuleGeometry args={[0.145, 0.26, 8, 16]} />
-        </mesh>
-        <mesh position={[0.185, -0.47, 0.12]} rotation-z={0.32} scale={[0.95, 0.95, 0.6]} material={M.cream}>
-          <sphereGeometry args={[0.105, 18, 12]} />
-        </mesh>
-      </group>
+      {/* (4) arms — shoulder pivots: same soft arms, now with mitten paws (palm pad + toe beans) */}
+      {SIDES.map((s) => (
+        <group key={`arm-${s}`} ref={s === 1 ? rig.armR : rig.armL} position={[s * 0.5, 0.16, 0.03]}>
+          <mesh position={[s * 0.1, -0.22, 0.06]} rotation-z={s * 0.32} material={M.caramel}>
+            <capsuleGeometry args={[0.145, 0.26, 8, 16]} />
+          </mesh>
+          {/* mitten paw */}
+          <group position={[s * 0.186, -0.478, 0.07]}>
+            <mesh scale={[0.96, 1, 0.94]} material={M.caramel}>
+              <sphereGeometry args={[0.15, SEG, 22]} />
+            </mesh>
+            {/* palm pad */}
+            <mesh position={[0, -0.022, 0.124]} scale={[0.82, 1.0, 0.34]} material={M.pad}>
+              <sphereGeometry args={[0.078, 22, 16]} />
+            </mesh>
+            {/* toe beans */}
+            {ARM_TOES.map((p, i) => (
+              <mesh key={i} position={p} scale={[1, 1.2, 0.5]} material={M.pad}>
+                <sphereGeometry args={[0.029, 16, 12]} />
+              </mesh>
+            ))}
+          </group>
+        </group>
+      ))}
 
       {/* (5) head — neck pivot (child parts are relative to the neck) */}
       <group ref={rig.head} position={[0, 0.42, 0]}>

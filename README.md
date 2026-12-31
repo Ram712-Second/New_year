@@ -20,7 +20,7 @@ Deploys to Vercel as a static Vite app (`vercel.json` is included; framework pre
 | Path | What it does |
 |---|---|
 | `src/config/greeting.js` | **All personal content**: her name, new year, every line of copy, final message, UI labels, audio levels. |
-| `src/components/Teddy3D.jsx` | The one teddy. Spheres + capsules only, sheen plush material, glossy eyes with highlights, eyelids by scale, 4 swappable mouths, blush, collar bow, contact shadow, heart prop. Every joint is a nested group exposed through refs. Idle breathing + random blinks live here. |
+| `src/components/Teddy3D.jsx` | The one teddy. Spheres, capsules and two lathe-turned limb shapes, sheen plush material, glossy eyes with highlights, eyelids by scale, 4 swappable mouths, blush, collar bow, contact shadow, heart prop. Soft mitten paws and feet with stitched-look pads and toe beans. Every joint is a nested group exposed through refs. Idle breathing + random blinks live here. |
 | `src/components/GiftBox.jsx` | Procedural gift box: base, hinged lid, lavender ribbon bands + bow, canvas-drawn “For Gouri” tag, inner glow, generous invisible tap target. |
 | `src/components/World.jsx` / `TeddyStage.jsx` | The single WebGL canvas: lights (warm key, lavender fill, pink rim lights), stage, cloud bed, teddy, gift box. `dpr={[1, 1.5]}`, transparent, lazy-loaded. |
 | `src/components/Background.jsx` | Three DOM skies that cross-fade, twinkling stars, balloons, and the moon that travels across the sky as the 6-scene progress indicator. |
