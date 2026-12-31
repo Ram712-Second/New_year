@@ -477,27 +477,14 @@ button {
   }
 
   /* ---------- light burst ---------- */
-  .light-burst {
+  /* full-screen warm wash (scene 4 → 5), brightest where the open box sits */
+  .light-wash {
     position: absolute;
-    left: 50%;
-    top: 54%;
-    width: 24vmax;
-    height: 24vmax;
-    margin-left: -12vmax;
-    margin-top: -12vmax;
-    border-radius: 999px;
-    background: radial-gradient(
-      circle,
-      #fffdf6 0%,
-      #fff3e4 26%,
-      rgba(255, 220, 203, 0.92) 44%,
-      rgba(248, 220, 232, 0.55) 62%,
-      rgba(248, 220, 232, 0) 74%
-    );
-    opacity: 0;
+    inset: 0;
     z-index: 26;
     pointer-events: none;
-    will-change: transform, opacity;
+    opacity: 0;
+    will-change: opacity;
   }
   .flash {
     position: absolute;

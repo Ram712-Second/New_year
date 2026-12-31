@@ -108,7 +108,9 @@ export default function TeddyTest() {
           <directionalLight position={[-3.6, 2.4, 2.4]} intensity={0.65} color="#E7DFFC" />
           <pointLight position={[-2.7, 1.8, -1.4]} intensity={16} distance={10} decay={2} color="#FF8FBF" />
           <pointLight position={[2.6, 0.8, -1.6]} intensity={12} distance={10} decay={2} color="#FFB0D0" />
-          <Teddy3D />
+          <group position={[0, -0.18, 0]} scale={0.92}>
+            <Teddy3D />
+          </group>
         </Canvas>
       </div>
 

@@ -31,11 +31,16 @@ export default function SceneGift({ reduced, onNext }) {
       if (tapRef.current) tapRef.current();
     };
     giftInput.armed = false;
+    if (reduced) {
+      // calm path: the gift is tappable right away (no timeline callbacks to arm it)
+      armed.current = true;
+      giftInput.armed = true;
+    }
     return () => {
       giftInput.armed = false;
       if (giftInput.onTap) giftInput.onTap = null;
     };
-  }, []);
+  }, [reduced]);
 
   const { contextSafe } = useGSAP(
     () => {

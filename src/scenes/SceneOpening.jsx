@@ -92,10 +92,25 @@ export default function SceneOpening({ reduced, onNext }) {
       gsap.set(aR.rotation, { x: 0.78, y: 0, z: 1.92 });
       gsap.set(head.rotation, { x: -0.04, y: 0, z: -0.08 });
 
-      gsap.set(hintRef.current, { autoAlpha: 0, y: 8 });
-      gsap.set(tapBtn.current, { autoAlpha: 1, y: 0, scale: 1 });
-      gsap.set(lightRef.current, { autoAlpha: 0, scale: 0.05 });
+      gsap.set(lightRef.current, { opacity: 0 });
       gsap.set(fxRefs.current, { autoAlpha: 0, x: 0, y: 0, scale: 0.2, rotation: 0 });
+
+      // reset routing flags (React StrictMode runs this setup twice in dev)
+      phase.current = 'idle';
+      stubbornDone.current = false;
+
+      if (reduced) {
+        // calm path: no stubborn beat — the tap that brought her here is the only extra one
+        stubbornDone.current = true;
+        gsap.set(hintRef.current, { autoAlpha: 0, y: 8 });
+        gsap.set(tapBtn.current, { autoAlpha: 1, y: 0, scale: 1 });
+      } else {
+        gsap.set(hintRef.current, { autoAlpha: 0, y: 8 });
+        gsap.set(tapBtn.current, { autoAlpha: 0, y: 8, scale: 1 });
+        // The tap that entered this scene already counts as the "first tap": teddy peeks at the
+        // lid and bonks it, then the hint asks for one more tap. Total taps from the gift: 2.
+        buildStubborn(0.35);
+      }
 
       return () => {
         gsap.killTweensOf(fxRefs.current);
@@ -208,47 +223,52 @@ export default function SceneOpening({ reduced, onNext }) {
       tl.to(T.position, { y: 0, duration: 0.24, ease: 'bounce.out' }, b + 0.2);
     });
 
-    // 5 — the light grows and fills the whole screen
+    // 5 — warm light rises from the box and gently washes the whole screen into the next scene
     if (glow) {
-      tl.to(glow.scale, { x: 2.4, y: 2.4, z: 2.4, duration: 1.3, ease: 'power2.in' }, 2.2);
-      tl.to(glow.scale, { x: 9, y: 9, z: 9, duration: 0.85, ease: 'power3.in' }, 3.5);
+      tl.to(glow.scale, { x: 1.28, y: 1.28, z: 1.28, duration: 1.0, ease: 'power2.in' }, 2.2);
+      tl.to(glow.scale, { x: 1.5, y: 1.5, z: 1.5, duration: 0.9, ease: 'power2.in' }, 3.4);
     }
-    tl.to(lightRef.current, { autoAlpha: 1, scale: 2.6, duration: 1.25, ease: 'power2.in' }, 2.2);
-    tl.to(lightRef.current, { scale: 15, duration: 0.85, ease: 'power3.in' }, 3.45);
-    tl.call(() => onNext(), null, 4.34);
+    tl.to(lightRef.current, { opacity: 0.42, duration: 1.2, ease: 'power1.in' }, 2.2);
+    tl.to(lightRef.current, { opacity: 1, duration: 0.95, ease: 'power2.in' }, 3.55);
+    tl.to(lightRef.current, { opacity: 1, duration: 0.2 }, 4.5);
+    tl.call(() => onNext(), null, 4.72);
   });
+
+  /** "Stubborn gift" beat: looks at the box, peeks, bonks the lid — nothing opens yet. */
+  const buildStubborn = (delay = 0.05) => {
+    if (phase.current !== 'idle' || stubbornDone.current) return;
+    if (reduced) {
+      stubbornDone.current = true;
+      sound.play('bonk');
+      return;
+    }
+    phase.current = 'stubborn';
+    const t0 = delay;
+    const impact = t0 + 1.91;
+    const tl = gsap.timeline({
+      onComplete: () => {
+        phase.current = 'idle';
+        stubbornDone.current = true;
+      },
+    });
+    tl.to(tapBtn.current, { autoAlpha: 0, y: 8, duration: 0.25, ease: 'power2.in' }, 0);
+    peekAndBonk(tl, t0, { fromX: -0.42, peekX: -0.1 });
+    bounceLid(tl, impact - 0.02);
+    tl.call(() => sound.play('bonk'), null, impact);
+    tl.to(hintRef.current, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'back.out(1.6)' }, t0 + 3.4);
+    tl.to(tapBtn.current, { autoAlpha: 1, y: 0, duration: 0.35, ease: 'power2.out' }, t0 + 3.5);
+  };
 
   const handleTap = contextSafe(() => {
     if (phase.current !== 'idle') return;
 
     if (!stubbornDone.current) {
-      // ---------- FIRST TAP: stubborn gift ----------
-      if (reduced) {
-        stubbornDone.current = true;
-        sound.play('bonk');
-        gsap.set(hintRef.current, { autoAlpha: 1, y: 0 });
-        return;
-      }
-      phase.current = 'stubborn';
-      const t0 = 0.12;
-      const impact = t0 + 1.91;
-      const tl = gsap.timeline({
-        onComplete: () => {
-          phase.current = 'idle';
-          stubbornDone.current = true;
-        },
-      });
-      tl.to(tapBtn.current, { autoAlpha: 0, y: 8, duration: 0.25, ease: 'power2.in' }, 0);
-      // first tap does nothing at all... then Teddy gets confused, peeks and bonks the lid
-      peekAndBonk(tl, t0, { fromX: -0.42, peekX: -0.1 });
-      bounceLid(tl, impact - 0.02);
-      tl.call(() => sound.play('bonk'), null, impact);
-      tl.to(hintRef.current, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'back.out(1.6)' }, t0 + 3.4);
-      tl.to(tapBtn.current, { autoAlpha: 1, duration: 0.35, ease: 'power2.out' }, t0 + 3.5);
+      // safety net: the stubborn beat normally auto-plays on arrival
+      buildStubborn(0.05);
       return;
     }
 
-    // ---------- SECOND TAP: it opens! ----------
+    // the tap that finally opens it
     if (reduced) {
       phase.current = 'open';
       sound.play('pop');
@@ -289,8 +309,15 @@ export default function SceneOpening({ reduced, onNext }) {
         ))}
       </div>
 
-      {/* the light that becomes the next scene */}
-      <div ref={lightRef} className="light-burst" aria-hidden="true" />
+      {/* warm full-screen wash that becomes the next scene (no hard disc, centred on the open box) */}
+      <div
+        ref={lightRef}
+        className="light-wash"
+        style={{
+          background: `radial-gradient(circle at ${originX * 100}% ${originY * 100}%, #fffdf6 0%, #fff5e6 26%, #ffe9d8 58%, #ffe1d3 100%)`,
+        }}
+        aria-hidden="true"
+      />
     </div>
   );
 }

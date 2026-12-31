@@ -20,7 +20,7 @@ Deploys to Vercel as a static Vite app (`vercel.json` is included; framework pre
 | Path | What it does |
 |---|---|
 | `src/config/greeting.js` | **All personal content**: her name, new year, every line of copy, final message, UI labels, audio levels. |
-| `src/components/Teddy3D.jsx` | The one teddy. Spheres, capsules and two lathe-turned limb shapes, sheen plush material, glossy eyes with highlights, eyelids by scale, 4 swappable mouths, blush, collar bow, contact shadow, heart prop. Soft mitten paws and feet with stitched-look pads and toe beans. Every joint is a nested group exposed through refs. Idle breathing + random blinks live here. |
+| `src/components/Teddy3D.jsx` | The one teddy. Spheres, capsules and two lathe-turned limb shapes, sheen plush material, glossy eyes with highlights, eyelids by scale, 4 swappable mouths, blush, collar bow, contact shadow, heart prop. Soft mitten hands with a single oval palm pad, and chubby plush feet with sole pads and toe beans. Every joint is a nested group exposed through refs. Idle breathing + random blinks live here. |
 | `src/components/GiftBox.jsx` | Procedural gift box: base, hinged lid, lavender ribbon bands + bow, canvas-drawn “For Gouri” tag, inner glow, generous invisible tap target. |
 | `src/components/World.jsx` / `TeddyStage.jsx` | The single WebGL canvas: lights (warm key, lavender fill, pink rim lights), stage, cloud bed, teddy, gift box. `dpr={[1, 1.5]}`, transparent, lazy-loaded. |
 | `src/components/Background.jsx` | Three DOM skies that cross-fade, twinkling stars, balloons, and the moon that travels across the sky as the 6-scene progress indicator. |
@@ -40,14 +40,15 @@ Deploys to Vercel as a static Vite app (`vercel.json` is included; framework pre
 1. **Sleeping** — teddy snoozes on a cloud bed, floating “z z z”. “Wake up Teddy”.
 2. **Waking** — one eye, the other, eye rub, stretch, yawn, sneeze with a star burst, “OH! Gouri, you're here?!”, wrong-paw wave (looks at it, switches paws), “Wait… let me fix my ears.”, ears flop and snap back. “Okay, what's next?”
 3. **Gift** — teddy waddles in carrying a huge pink box with a lavender bow, wobbles, drops it, dusts himself off and presents it proudly. Tag reads **For Gouri**. “Tap the gift to open it.”
-4. **Opening** — first tap does nothing; teddy gets confused, peeks at the box and bonks the lid. Second tap: shake, ribbon unties, bow pops off, lid swings open, stars/hearts/confetti, light grows and fills the screen into the next scene.
+4. **Opening** — tapping the gift brings her into this scene, where teddy looks at the box, gets confused, peeks and bonks the lid (the “stubborn gift” beat plays automatically, so only **two taps** are needed in total). The next tap: shake, ribbon unties, bow pops off, lid swings open, stars/hearts/confetti, and a warm light wash rises from the box and softly fills the screen into the next scene.
 5. **Happy New Year 2027** — midnight, balloons, ambient fireworks, teddy dancing and spinning; one firework spells **GOURI**; headline and message arrive; “One last little surprise”.
 6. **Letter** — dawn. Teddy holds a heart while the letter reveals line by line. “Give Teddy a hug” → letter slides away, arms open, he comes forward until he fills the screen, closes his eyes, hearts float up, final message + “Play again”.
 
 ## Notes
 
 - **Poke:** when teddy is idle (after the waking sequence, on the New Year scene, and while holding the letter) tapping him makes him giggle and cover his cheeks. Taps are ignored while a timed sequence is running.
-- **Reduced motion:** with `prefers-reduced-motion: reduce`, scene timelines collapse to their end states, the hug jump-cuts to the final pose, fireworks show a single static GOURI burst, and the letter is fully readable from the start. Audio still works.
+- **Two taps to open:** the tap on the gift in scene 3 enters the Opening scene, where teddy's confused peek + lid bonk plays on its own; the following tap opens the box. Taps during any running sequence are ignored, and hidden buttons are not clickable.
+- **Reduced motion:** with `prefers-reduced-motion: reduce`, scene timelines collapse to their end states (the stubborn beat is skipped, so the gift opens on the first tap in Opening), the hug jump-cuts to the final pose, fireworks show a single static GOURI burst, and the letter is fully readable from the start. Audio still works.
 - **Sound:** music and effects are generated with WebAudio after the first tap; the mute button is always available; everything works with sound off. Change levels in `greeting.audio`.
 - **WebGL unavailable:** `App.jsx` detects WebGL before mounting the canvas and renders `Fallback.jsx` instead (friendly message + full letter).
 - **Replay:** “Play again” resets to scene 1, clears fireworks/confetti, re-arms the gift, resets the teddy pose from the sleeping scene, and fades in via a soft lavender veil.

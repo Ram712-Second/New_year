@@ -6,13 +6,7 @@ import { rig, rigState, pokeInput } from '../anim/rig';
 const SEG = 28;
 const SIDES = [1, -1]; // +1 = right of screen, -1 = left
 
-// Paw & sole bean positions (relative to each paw sphere).
-const ARM_TOES = [
-  [-0.029, 0.086, 0.108],
-  [0.029, 0.086, 0.108],
-  [-0.073, 0.063, 0.101],
-  [0.073, 0.063, 0.101],
-];
+// Sole bean positions (relative to each foot paw sphere).
 const FOOT_TOES = [
   [-0.033, 0.062, 0.116],
   [0.033, 0.062, 0.116],
@@ -272,27 +266,21 @@ export default function Teddy3D({ reduced = false }) {
         </mesh>
       </group>
 
-      {/* (4) arms — shoulder pivots: same soft arms, now with mitten paws (palm pad + toe beans) */}
+      {/* (4) arms — shoulder pivots: the same soft arms, ending in clean mitten paws with one oval pad */}
       {SIDES.map((s) => (
         <group key={`arm-${s}`} ref={s === 1 ? rig.armR : rig.armL} position={[s * 0.5, 0.16, 0.03]}>
           <mesh position={[s * 0.1, -0.22, 0.06]} rotation-z={s * 0.32} material={M.caramel}>
             <capsuleGeometry args={[0.145, 0.26, 8, 16]} />
           </mesh>
           {/* mitten paw */}
-          <group position={[s * 0.186, -0.478, 0.07]}>
-            <mesh scale={[0.96, 1, 0.94]} material={M.caramel}>
-              <sphereGeometry args={[0.15, SEG, 22]} />
+          <group position={[s * 0.184, -0.472, 0.06]}>
+            <mesh scale={[0.97, 1, 0.95]} material={M.caramel}>
+              <sphereGeometry args={[0.146, SEG, 22]} />
             </mesh>
-            {/* palm pad */}
-            <mesh position={[0, -0.022, 0.124]} scale={[0.82, 1.0, 0.34]} material={M.pad}>
-              <sphereGeometry args={[0.078, 22, 16]} />
+            {/* single soft palm pad */}
+            <mesh position={[0, -0.018, 0.122]} scale={[0.78, 1.0, 0.3]} material={M.pad}>
+              <sphereGeometry args={[0.08, 22, 16]} />
             </mesh>
-            {/* toe beans */}
-            {ARM_TOES.map((p, i) => (
-              <mesh key={i} position={p} scale={[1, 1.2, 0.5]} material={M.pad}>
-                <sphereGeometry args={[0.029, 16, 12]} />
-              </mesh>
-            ))}
           </group>
         </group>
       ))}
@@ -371,12 +359,12 @@ export default function Teddy3D({ reduced = false }) {
             <torusGeometry args={[0.078, 0.019, 8, 20, Math.PI]} />
           </mesh>
         </group>
-        <group ref={rig.mouthO} position={[0, 0.2, 0.6]}>
+        <group ref={rig.mouthO} position={[0, 0.2, 0.6]} scale={0.001}>
           <mesh scale={[0.95, 1.15, 0.4]} material={M.mouth}>
             <sphereGeometry args={[0.05, 16, 12]} />
           </mesh>
         </group>
-        <group ref={rig.mouthYawn} position={[0, 0.185, 0.598]}>
+        <group ref={rig.mouthYawn} position={[0, 0.185, 0.598]} scale={0.001}>
           <mesh scale={[1, 1.18, 0.38]} material={M.mouth}>
             <sphereGeometry args={[0.095, 20, 14]} />
           </mesh>
@@ -384,7 +372,7 @@ export default function Teddy3D({ reduced = false }) {
             <sphereGeometry args={[0.055, 16, 12]} />
           </mesh>
         </group>
-        <group ref={rig.mouthGrin} position={[0, 0.212, 0.598]}>
+        <group ref={rig.mouthGrin} position={[0, 0.212, 0.598]} scale={0.001}>
           <mesh scale={[1.42, 0.72, 0.36]} material={M.mouth}>
             <sphereGeometry args={[0.1, 20, 14]} />
           </mesh>
