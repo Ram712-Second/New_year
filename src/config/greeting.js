@@ -37,7 +37,7 @@ const greeting = {
     },
     letter: {
       lines: [
-        `Hey ${herName}!`,
+        'Hey Korengi!', // only this greeting line uses the nickname — every other message still says Gouri
         'I hope this new year brings you endless happiness, beautiful memories, unexpected adventures and countless reasons to smile.',
         'Never stop being your amazing self.',
         "And whenever life gets a little difficult, remember that you're stronger than you think.",
