@@ -4,6 +4,7 @@ import { useGSAP } from '@gsap/react';
 import { Volume2, VolumeX, Heart } from 'lucide-react';
 import greeting from '../config/greeting';
 import { speech } from '../anim/rig';
+import sound from '../audio/sound';
 
 export function TopBar({ scene, muted, onToggleMute }) {
   const label = muted ? greeting.ui.unmute : greeting.ui.mute;
@@ -65,8 +66,11 @@ export function SpeechBubble({ reduced = false }) {
     if (!el) return undefined;
     const say = (text, place = 'low') => {
       if (tlRef.current) tlRef.current.kill();
-      if (textRef.current) textRef.current.textContent = text || greeting.tickle.lines[0];
+      const line = text || greeting.tickle.lines[0];
+      if (textRef.current) textRef.current.textContent = line;
       el.dataset.place = place === 'letter' || place === 'top' ? place : 'low';
+      // teddy says it out loud too (browser speech synthesis; respects mute)
+      sound.speak(line);
       const tl = gsap.timeline();
       if (reduced) {
         tl.set(el, { autoAlpha: 1, scale: 1, y: 0 })
@@ -86,6 +90,7 @@ export function SpeechBubble({ reduced = false }) {
     const hide = () => {
       if (tlRef.current) tlRef.current.kill();
       gsap.set(el, { autoAlpha: 0 });
+      sound.stopSpeech();
     };
     speech.say = say;
     speech.hide = hide;

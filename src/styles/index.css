@@ -448,7 +448,7 @@ button {
     position: absolute;
     z-index: 24;
     width: max-content;
-    max-width: 86vw;
+    max-width: min(88vw, 24rem);
     pointer-events: none;
     padding: 8px 16px 9px;
     border-radius: 16px;
@@ -458,8 +458,10 @@ button {
     font-family: 'Fredoka', system-ui, sans-serif;
     font-weight: 600;
     font-size: clamp(0.82rem, 3.7vw, 0.98rem);
-    line-height: 1.2;
-    white-space: nowrap;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: break-word;
     box-shadow: 0 12px 24px rgba(27, 15, 51, 0.28);
     opacity: 0;
     visibility: hidden;
@@ -475,9 +477,10 @@ button {
     content: '';
     position: absolute;
     top: -6px;
-    left: calc(50% - 5px);
+    left: 50%;
     width: 10px;
     height: 10px;
+    margin-left: -5px;
     background: #fff7ee;
     border-left: 2px solid rgba(240, 112, 154, 0.55);
     border-top: 2px solid rgba(240, 112, 154, 0.55);
@@ -487,6 +490,8 @@ button {
   .speech-bubble[data-place='letter'] {
     right: 4.5%;
     top: 19%;
+    max-width: min(48vw, 18rem);
+    text-align: left;
   }
   .speech-bubble[data-place='letter']::after {
     content: '';
@@ -511,9 +516,10 @@ button {
     content: '';
     position: absolute;
     bottom: -6px;
-    left: calc(50% - 5px);
+    left: 50%;
     width: 10px;
     height: 10px;
+    margin-left: -5px;
     background: #fff7ee;
     border-right: 2px solid rgba(240, 112, 154, 0.55);
     border-bottom: 2px solid rgba(240, 112, 154, 0.55);
