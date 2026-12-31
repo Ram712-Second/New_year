@@ -97,8 +97,8 @@ const greeting = {
     ears: 'Ente ears onnu adjust cheyyatte…',
     gift: 'Ithu ninakku aanu, kutta!',
     stubborn: 'Enthu patti? Onnum thorakkunnilla…',
-    opened: 'Ayyada, kidilam!',
-    firework: 'Adipoli!',
+    opened: 'Achooda, kidilam!',
+    firework: 'Hehehe!',
   },
 
   // Small helper labels
